@@ -1,0 +1,155 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button menu="pc-menu"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Platform Creator dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="reload()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-page">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="hero-section ion-padding">
+      <ion-card class="hero-card">
+        <ion-card-content>
+          <div class="hero-copy">
+            <div class="eyebrow">Creator workspace</div>
+            <h1>Establishment approvals</h1>
+            <p>
+              Review incoming establishment requests, approve them, invite a new Global Admin,
+              or associate an approved establishment with an existing Global Admin.
+            </p>
+            <div class="hero-badges">
+              <ion-chip color="warning" outline="true">
+                <ion-icon name="mail-unread-outline"></ion-icon>
+                <ion-label>{{ rows.length }} pending</ion-label>
+              </ion-chip>
+              <ion-chip color="primary" outline="true">
+                <ion-icon name="people-outline"></ion-icon>
+                <ion-label>{{ activeAdmins.length }} Global Admins</ion-label>
+              </ion-chip>
+              <ion-chip color="success" outline="true">
+                <ion-icon name="git-branch-outline"></ion-icon>
+                <ion-label>{{ workflowStatus }}</ion-label>
+              </ion-chip>
+            </div>
+          </div>
+
+          <div class="hero-side-panel">
+            <div class="quick-kpi">
+              <span class="kpi-label">Requests waiting</span>
+              <strong>{{ rows.length }}</strong>
+            </div>
+            <div class="quick-kpi">
+              <span class="kpi-label">Existing Global Admins</span>
+              <strong>{{ activeAdmins.length }}</strong>
+            </div>
+            <div class="quick-kpi quick-hint">
+              <span class="kpi-label">Next best step</span>
+              <strong>
+                {{ rows.length ? 'Approve pending requests and assign admin ownership.' : 'No request waiting for review.' }}
+              </strong>
+            </div>
+            <ion-button expand="block" fill="outline" (click)="reload()">
+              <ion-icon name="refresh-outline" slot="start"></ion-icon>
+              Refresh workspace
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="requests-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow eyebrow--light">Pending queue</div>
+          <h2>Requests awaiting your decision</h2>
+        </div>
+      </div>
+
+      <ng-container *ngIf="rows.length > 0; else empty">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" *ngFor="let r of rows; trackBy: trackByRequestId">
+              <ion-card class="request-card">
+                <ion-card-header>
+                  <div class="request-head">
+                    <div>
+                      <ion-card-title>{{ r.establishment_name }}</ion-card-title>
+                      <ion-card-subtitle>
+                        {{ r.education_system || 'Education system not specified' }}
+                      </ion-card-subtitle>
+                    </div>
+                    <ion-chip color="warning" outline="true">
+                      <ion-label>Pending</ion-label>
+                    </ion-chip>
+                  </div>
+                </ion-card-header>
+
+                <ion-card-content>
+                  <div class="meta-grid">
+                    <div class="meta-item">
+                      <span class="meta-label">Requester</span>
+                      <strong>{{ r.requester_name || 'Not provided' }}</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Email</span>
+                      <strong>{{ r.requester_email || 'Not provided' }}</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Submitted</span>
+                      <strong>{{ r.created_at | date:'medium' }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="request-actions">
+                    <ion-button color="success" [disabled]="processingId === r.id" (click)="approveWithInvite(r)">
+                      <ion-icon name="mail-outline" slot="start"></ion-icon>
+                      Invite new Global Admin
+                    </ion-button>
+
+                    <ion-button fill="outline" [disabled]="processingId === r.id" (click)="associateExistingAdmin(r)">
+                      <ion-icon name="link-outline" slot="start"></ion-icon>
+                      Use existing Global Admin
+                    </ion-button>
+
+                    <ion-button color="danger" fill="clear" [disabled]="processingId === r.id" (click)="reject(r)">
+                      <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+                      Reject
+                    </ion-button>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ng-container>
+
+      <ng-template #empty>
+        <ion-card class="empty-card">
+          <ion-card-content>
+            <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+            <strong>No pending establishment requests.</strong>
+            <div class="muted ion-margin-top">
+              New public requests will appear here for approval and Global Admin assignment.
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ng-template>
+    </section>
+  </ng-container>
+</ion-content>

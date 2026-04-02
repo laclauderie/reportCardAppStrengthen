@@ -1,0 +1,41 @@
+.title-icon {
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.secondary-action-row {
+  margin-top: 0.5rem;
+}
+
+.manage-year-button {
+  margin-top: 0.75rem;
+}
+
+.wizard-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+ion-card {
+  border-radius: 16px;
+}
+
+ion-chip {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .wizard-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .wizard-actions ion-button,
+  .manage-year-button {
+    width: 100%;
+  }
+}

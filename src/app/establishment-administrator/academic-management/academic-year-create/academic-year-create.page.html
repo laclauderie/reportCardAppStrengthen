@@ -1,0 +1,118 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to academic years">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Create Academic Year</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-content>
+        <div class="hero-copy">
+          <div>
+            <p class="eyebrow">Academic management</p>
+            <h1>Start with a clear school-year frame</h1>
+            <p class="muted">
+              We prefill a smart academic window for you. You can adjust it anytime before saving.
+            </p>
+          </div>
+          <div class="hero-chips">
+            <ion-chip color="primary">
+              <ion-icon name="sparkles-outline"></ion-icon>
+              <ion-label>Smart default dates</ion-label>
+            </ion-chip>
+            <ion-chip [color]="form.is_current ? 'success' : 'medium'">
+              <ion-icon [name]="form.is_current ? 'checkmark-circle-outline' : 'time-outline'"></ion-icon>
+              <ion-label>{{ form.is_current ? 'Will become current' : 'Saved as non-current' }}</ion-label>
+            </ion-chip>
+          </div>
+        </div>
+        <div class="hero-preview">
+          <div class="preview-label">Preview</div>
+          <div class="preview-name">{{ previewName || 'Academic year name' }}</div>
+          <div class="preview-range">{{ academicWindowLabel }}</div>
+          <div class="preview-duration">{{ durationLabel }}</div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Academic year details</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label position="stacked">Name</ion-label>
+          <ion-input
+            [ngModel]="form.name"
+            (ngModelChange)="onNameChanged($event)"
+            placeholder="2026 / 2027"
+          ></ion-input>
+          <ion-note slot="helper">A suggested name is generated from the dates.</ion-note>
+        </ion-item>
+
+        <div class="date-grid">
+          <ion-item>
+            <ion-label position="stacked">Start date</ion-label>
+            <ion-input type="date" [(ngModel)]="form.start_date" (ngModelChange)="onDateChanged()"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">End date</ion-label>
+            <ion-input type="date" [(ngModel)]="form.end_date" (ngModelChange)="onDateChanged()"></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="smart-row">
+          <ion-button fill="clear" size="small" (click)="resetToSuggestedDates()">
+            <ion-icon slot="start" name="calendar-clear-outline"></ion-icon>
+            Reset suggested dates
+          </ion-button>
+          <ion-note color="medium">Default window: September 1 to June 30.</ion-note>
+        </div>
+
+        <ion-item lines="none" class="toggle-item">
+          <ion-checkbox slot="start" [(ngModel)]="form.is_current"></ion-checkbox>
+          <ion-label>
+            <strong>Set as current academic year</strong>
+            <p>The current year becomes the default for classes, terms, and report card workflows.</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-text color="danger" *ngIf="validationMessage">
+          <p class="validation-text">{{ validationMessage }}</p>
+        </ion-text>
+
+        <div class="actions">
+          <ion-button expand="block" (click)="save()" [disabled]="saving">
+            Save academic year
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="tips-card">
+      <ion-card-content>
+        <div class="tips-header">
+          <ion-icon name="bulb-outline"></ion-icon>
+          <strong>Best practice</strong>
+        </div>
+        <ion-list lines="none">
+          <ion-item>
+            <ion-icon slot="start" name="school-outline"></ion-icon>
+            <ion-label>Create only one current academic year per establishment.</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon slot="start" name="calendar-clear-outline"></ion-icon>
+            <ion-label>Keep dates aligned with the real school calendar so report periods stay consistent.</ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

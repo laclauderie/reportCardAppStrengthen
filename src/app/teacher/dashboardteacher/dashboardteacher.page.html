@@ -1,0 +1,219 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Teacher dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadDashboard()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-page">
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="hero-section ion-padding">
+      <ion-card class="hero-card">
+        <ion-card-content>
+          <div class="hero-copy">
+            <div class="eyebrow">Teacher workspace</div>
+            <h1>{{ context?.teacherName ?? 'Teacher' }}</h1>
+            <p>
+              Follow your timetable, confirm grade-entry readiness, and move through the report-card workflow
+              without losing track of what the establishment administrator still controls.
+            </p>
+
+            <div class="hero-badges">
+              <ion-chip outline="true">
+                <ion-icon name="business-outline"></ion-icon>
+                <ion-label>{{ displayEstablishmentName() }}</ion-label>
+              </ion-chip>
+              <ion-chip color="primary" outline="true">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <ion-label>{{ displayAcademicYear() }}</ion-label>
+              </ion-chip>
+              <ion-chip [color]="statusTone()" outline="true">
+                <ion-icon name="shield-checkmark-outline"></ion-icon>
+                <ion-label>{{ displayStatus() }}</ion-label>
+              </ion-chip>
+            </div>
+
+            <div class="focus-note-grid" *ngIf="focusNotes.length">
+              <div class="focus-note" *ngFor="let note of focusNotes; trackBy: trackByTitle" [attr.data-tone]="note.tone">
+                <div class="focus-note-top">
+                  <ion-icon [name]="note.icon"></ion-icon>
+                  <strong>{{ note.title }}</strong>
+                </div>
+                <p>{{ note.message }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-side-panel">
+            <div class="quick-kpi">
+              <span class="kpi-label">Primary contact</span>
+              <strong>{{ displayPrimaryContact() }}</strong>
+            </div>
+            <div class="quick-kpi">
+              <span class="kpi-label">Classes / subjects</span>
+              <strong>{{ uniqueClassCount() }} class(es) • {{ uniqueSubjectCount() }} subject link(s)</strong>
+            </div>
+            <div class="quick-kpi quick-kpi--highlight">
+              <span class="kpi-label">Next slot</span>
+              <strong>{{ nextSlotLabel() }}</strong>
+              <small>{{ nextSlotContext() }}</small>
+            </div>
+            <div class="quick-kpi">
+              <span class="kpi-label">Grade entry</span>
+              <strong>{{ gradeEntryEnabledCount() }} open • {{ blockedGradeEntryCount() }} blocked</strong>
+            </div>
+            <ion-button expand="block" (click)="openRoute('/teacher/gradebook')">
+              <ion-icon name="create-outline" slot="start"></ion-icon>
+              Open gradebook
+            </ion-button>
+            <ion-button expand="block" fill="outline" (click)="openRoute('/teacher/classes')">
+              <ion-icon name="school-outline" slot="start"></ion-icon>
+              Open classes and timetable
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="stats-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Overview</div>
+          <h2>Operational summary</h2>
+          <p>A compact view of what is ready for teaching, assessment, and report-card work.</p>
+        </div>
+      </div>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeMd="6" sizeLg="3" *ngFor="let stat of stats">
+            <ion-card class="metric-card">
+              <ion-card-content>
+                <div class="metric-top-row">
+                  <div class="metric-icon-wrap">
+                    <ion-icon [name]="stat.icon"></ion-icon>
+                  </div>
+                </div>
+                <div class="metric-value">{{ stat.value }}</div>
+                <div class="metric-label">{{ stat.label }}</div>
+                <div class="metric-helper">{{ stat.helper }}</div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <section class="actions-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Quick actions</div>
+          <h2>Open important pages</h2>
+        </div>
+      </div>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeMd="4" *ngFor="let action of actions; trackBy: trackByTitle">
+            <ion-card class="feature-card" button="true" (click)="openRoute(action.route)" [attr.data-tone]="action.tone || 'primary'">
+              <ion-card-content>
+                <div class="feature-card-top">
+                  <div class="feature-icon-wrap">
+                    <ion-icon [name]="action.icon"></ion-icon>
+                  </div>
+                  <ion-icon name="arrow-forward-outline" class="forward-icon"></ion-icon>
+                </div>
+                <h3>{{ action.title }}</h3>
+                <p>{{ action.description }}</p>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <section class="details-section ion-padding-horizontal ion-padding-bottom">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeLg="7">
+            <ion-card class="details-card details-card--schedule">
+              <ion-card-header>
+                <ion-card-subtitle>Timetable focus</ion-card-subtitle>
+                <ion-card-title>Today or nearest teaching slots</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="empty-state" *ngIf="!timetableToday.length">
+                  No timetable slot is directly assigned yet. Draft slots for your class-subject links can still appear here while teacher allocation is being completed.
+                </div>
+
+                <ion-list lines="inset" *ngIf="timetableToday.length">
+                  <ion-item *ngFor="let entry of timetableToday">
+                    <div class="slot-badge" slot="start">{{ shortDayLabel(entry) }}</div>
+                    <ion-label>
+                      <h3>{{ entry.subjectName }} • {{ entry.className }}</h3>
+                      <p>{{ timeRange(entry) }}</p>
+                      <p *ngIf="entry.room || entry.notes">
+                        {{ entry.room || 'Room not set' }}<span *ngIf="entry.notes"> • {{ entry.notes }}</span>
+                      </p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+
+                <div class="weekly-strip" *ngIf="hasWeeklyTimetable()">
+                  <div class="weekly-day" *ngFor="let day of weeklyTimetable; trackBy: trackByDay" [class.weekly-day--empty]="!day.entries.length">
+                    <div class="weekly-day-head">
+                      <strong>{{ day.shortLabel }}</strong>
+                      <span>{{ day.entries.length }}</span>
+                    </div>
+                    <div class="weekly-day-body">
+                      <div class="weekly-pill" *ngFor="let entry of day.entries.slice(0, 3)">
+                        {{ entry.className }} • {{ entry.subjectName }}
+                      </div>
+                      <div class="weekly-pill weekly-pill--empty" *ngIf="!day.entries.length">No slot</div>
+                    </div>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" sizeLg="5">
+            <ion-card class="details-card">
+              <ion-card-header>
+                <ion-card-subtitle>Recent actions</ion-card-subtitle>
+                <ion-card-title>Teacher activity log</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="empty-state" *ngIf="!recentActivities.length">
+                  No recent teacher activity was returned for this account.
+                </div>
+
+                <ion-list lines="inset" *ngIf="recentActivities.length">
+                  <ion-item *ngFor="let activity of recentActivities">
+                    <ion-label>
+                      <h3>{{ activity.title }}</h3>
+                      <p>{{ activity.description || 'No additional description.' }}</p>
+                      <p>{{ activityWhen(activity.activityAt) }}</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+  </ng-container>
+</ion-content>

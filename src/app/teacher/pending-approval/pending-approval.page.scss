@@ -1,0 +1,61 @@
+.teacher-status-page {
+  .loading-wrap {
+    min-height: 40vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-card {
+    border-radius: 20px;
+  }
+
+  .hero-copy h1 {
+    margin: 0 0 8px;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .hero-copy p {
+    margin: 0;
+    color: var(--ion-color-medium-shade);
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+    color: var(--ion-color-primary);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .status-card,
+  .details-card {
+    border-radius: 18px;
+    height: 100%;
+  }
+
+  .status-card-top {
+    margin-bottom: 12px;
+  }
+
+  .status-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .status-description {
+    margin: 0;
+    color: var(--ion-color-medium-shade);
+    line-height: 1.45;
+  }
+}

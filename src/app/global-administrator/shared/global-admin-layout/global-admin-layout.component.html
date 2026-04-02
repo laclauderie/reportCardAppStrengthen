@@ -1,0 +1,49 @@
+<ion-split-pane contentId="ga-main">
+  <ion-menu contentId="ga-main" menuId="ga-menu" type="overlay">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Global Admin</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <ion-list lines="none">
+        <ion-menu-toggle auto-hide="false" *ngFor="let p of appPages">
+          <ion-item button (click)="navigate(p.url)" detail="false">
+            <ion-icon [name]="p.icon" slot="start"></ion-icon>
+            <ion-label>{{ p.title }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+
+      <ion-list lines="none">
+        <ion-list-header>
+          <ion-label>Scoped establishments ({{ scopedEstablishments.length }})</ion-label>
+        </ion-list-header>
+
+        <ion-item *ngIf="scopedEstablishments.length === 0" color="light">
+          <ion-label>No establishments assigned yet.</ion-label>
+        </ion-item>
+
+        <ion-item
+          button
+          detail="false"
+          *ngFor="let est of scopedEstablishments"
+          (click)="openScopedEstablishment(est.id)"
+        >
+          <ion-icon name="business-outline" slot="start"></ion-icon>
+          <ion-label>{{ est.name }}</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <ion-list lines="none" class="menu-bottom">
+        <ion-item button (click)="logout()" detail="false">
+          <ion-icon name="exit-outline" slot="start"></ion-icon>
+          <ion-label>Exit</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <ion-router-outlet id="ga-main"></ion-router-outlet>
+</ion-split-pane>

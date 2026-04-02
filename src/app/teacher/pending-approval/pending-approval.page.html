@@ -1,0 +1,138 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Teacher status</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadStatus()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="teacher-status-page">
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="hero-section ion-padding">
+      <ion-card class="hero-card">
+        <ion-card-content>
+          <div class="hero-copy">
+            <div class="eyebrow">Teacher workspace</div>
+            <h1>{{ context?.teacherName ?? 'Teacher' }}</h1>
+            <p>
+              This page shows whether your teacher account is ready for class work, timetable access, and grade entry.
+            </p>
+          </div>
+
+          <div class="hero-badges">
+            <ion-chip outline="true">
+              <ion-icon name="business-outline"></ion-icon>
+              <ion-label>{{ context?.establishmentName || 'No establishment linked' }}</ion-label>
+            </ion-chip>
+            <ion-chip color="primary" outline="true">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <ion-label>{{ context?.academicYearName || 'No current academic year' }}</ion-label>
+            </ion-chip>
+            <ion-chip [color]="hasBlockingIssue() ? 'danger' : 'success'" outline="true">
+              <ion-icon [name]="hasBlockingIssue() ? 'alert-circle-outline' : 'checkmark-circle-outline'"></ion-icon>
+              <ion-label>{{ displayTeacherStatus() }}</ion-label>
+            </ion-chip>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="cards-section ion-padding-horizontal ion-padding-bottom">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeMd="4" *ngFor="let card of cards">
+            <ion-card class="status-card">
+              <ion-card-content>
+                <div class="status-card-top">
+                  <ion-chip [color]="card.color" outline="true">
+                    <ion-icon [name]="card.icon"></ion-icon>
+                    <ion-label>{{ card.title }}</ion-label>
+                  </ion-chip>
+                </div>
+                <div class="status-value">{{ card.value }}</div>
+                <p class="status-description">{{ card.description }}</p>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <section class="details-section ion-padding-horizontal ion-padding-bottom">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeLg="7">
+            <ion-card class="details-card">
+              <ion-card-header>
+                <ion-card-subtitle>Status summary</ion-card-subtitle>
+                <ion-card-title>What your account can do now</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list lines="inset">
+                  <ion-item>
+                    <ion-label>
+                      <h3>Teacher record status</h3>
+                      <p>{{ displayTeacherStatus() }}</p>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item>
+                    <ion-label>
+                      <h3>Assigned classes and subjects</h3>
+                      <p>{{ activeAssignments() }} active assignment(s)</p>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item>
+                    <ion-label>
+                      <h3>Grade entry availability</h3>
+                      <p>{{ gradeEnabledAssignments() }} assignment(s) open for grading</p>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item>
+                    <ion-label>
+                      <h3>Primary contact</h3>
+                      <p>{{ context?.teacherEmail || 'No email on file' }}</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" sizeLg="5">
+            <ion-card class="details-card">
+              <ion-card-header>
+                <ion-card-subtitle>Action guidance</ion-card-subtitle>
+                <ion-card-title>What to do next</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list lines="inset">
+                  <ion-item *ngFor="let notice of notices; trackBy: trackNotice">
+                    <ion-icon
+                      slot="start"
+                      [name]="hasBlockingIssue() ? 'alert-circle-outline' : 'checkmark-circle-outline'"
+                      [color]="hasBlockingIssue() ? 'warning' : 'success'">
+                    </ion-icon>
+                    <ion-label>
+                      <p>{{ notice }}</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+  </ng-container>
+</ion-content>

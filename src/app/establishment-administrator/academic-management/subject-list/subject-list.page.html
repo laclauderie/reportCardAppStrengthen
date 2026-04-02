@@ -1,0 +1,208 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Subjects</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="primary" (click)="openCreate()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        New
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="subject-list-page">
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-header>
+        <div class="hero-row">
+          <div>
+            <ion-card-title>Academic Subject Management</ion-card-title>
+            <ion-card-subtitle>
+              Keep subject naming, subsystem, study level, and scoring structure consistent.
+            </ion-card-subtitle>
+          </div>
+
+          <ion-badge color="primary">{{ totalCount() }} total</ion-badge>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="hero-meta">
+          <div class="meta-pill">
+            <ion-icon name="book-outline"></ion-icon>
+            <span>{{ activeCount() }} active</span>
+          </div>
+
+          <div class="meta-pill">
+            <ion-icon name="pricetag-outline"></ion-icon>
+            <span>{{ filteredCount() }} shown</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Find and Filter</ion-card-title>
+        <ion-card-subtitle>
+          Search by name, code, subsystem, study level, group, coefficient, or score.
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content class="filter-grid">
+        <ion-item lines="inset" class="full-span">
+          <ion-label position="stacked">Search</ion-label>
+          <ion-input [(ngModel)]="searchTerm" placeholder="Search subjects...">
+            <ion-icon slot="start" name="search-outline"></ion-icon>
+          </ion-input>
+        </ion-item>
+
+        <ion-item lines="inset">
+          <ion-label position="stacked">Subsystem</ion-label>
+          <ion-select [(ngModel)]="subsystemFilter" (ionChange)="onSubsystemFilterChange()">
+            <ion-select-option value="all">All</ion-select-option>
+            <ion-select-option *ngFor="let item of subsystems()" [value]="item">
+              {{ item }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="inset">
+          <ion-label position="stacked">Study Level</ion-label>
+          <ion-select [(ngModel)]="studyLevelFilter" (ionChange)="onStudyLevelFilterChange()">
+            <ion-select-option value="all">All</ion-select-option>
+            <ion-select-option *ngFor="let item of filteredStudyLevelOptions()" [value]="item">
+              {{ item }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="inset">
+          <ion-label position="stacked">Subject Group</ion-label>
+          <ion-select [(ngModel)]="groupFilter">
+            <ion-select-option value="all">All</ion-select-option>
+            <ion-select-option *ngFor="let item of groups()" [value]="item">
+              {{ item }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="inset">
+          <ion-label position="stacked">Status</ion-label>
+          <ion-select [(ngModel)]="statusFilter">
+            <ion-select-option value="all">All</ion-select-option>
+            <ion-select-option value="active">Active</ion-select-option>
+            <ion-select-option value="inactive">Inactive</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <div class="filter-actions">
+          <ion-button fill="outline" (click)="clearFilters()">
+            <ion-icon slot="start" name="funnel-outline"></ion-icon>
+            Reset Filters
+          </ion-button>
+
+          <ion-button fill="outline" (click)="load()">
+            <ion-icon slot="start" name="refresh-outline"></ion-icon>
+            Refresh
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-container *ngIf="!loading(); else loadingTpl">
+      <ng-container *ngIf="!loadError(); else errorTpl">
+        <div *ngIf="filteredRows().length > 0; else emptyTpl" class="list-grid">
+          <ion-card
+            class="subject-card"
+            *ngFor="let row of filteredRows(); trackBy: trackById"
+            (click)="openDetail(row)"
+          >
+            <ion-card-content>
+              <div class="card-top">
+                <div class="title-block">
+                  <h2>{{ row.name }}</h2>
+                  <p>{{ row.code || 'No code' }}</p>
+                </div>
+
+                <ion-badge [color]="row.is_active ? 'success' : 'medium'">
+                  {{ row.is_active ? 'Active' : 'Inactive' }}
+                </ion-badge>
+              </div>
+
+              <div class="card-meta">
+                <div class="meta-line">
+                  <span class="meta-label">Subsystem</span>
+                  <strong>{{ row.education_subsystem }}</strong>
+                </div>
+
+                <div class="meta-line">
+                  <span class="meta-label">Study Level</span>
+                  <strong>{{ row.study_level }}</strong>
+                </div>
+
+                <div class="meta-line">
+                  <span class="meta-label">Group</span>
+                  <strong>{{ row.subject_group || '—' }}</strong>
+                </div>
+
+                <div class="meta-line">
+                  <span class="meta-label">Coefficient</span>
+                  <strong>{{ row.coefficient }}</strong>
+                </div>
+
+                <div class="meta-line">
+                  <span class="meta-label">Max Score</span>
+                  <strong>{{ row.max_score }}</strong>
+                </div>
+
+                <div class="meta-line">
+                  <span class="meta-label">Optional</span>
+                  <strong>{{ row.is_optional ? 'Yes' : 'No' }}</strong>
+                </div>
+              </div>
+
+              <div class="card-footer">
+                <span>Open details</span>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingTpl>
+      <div class="state-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading subjects...</p>
+      </div>
+    </ng-template>
+
+    <ng-template #errorTpl>
+      <div class="state-box error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>{{ loadError() }}</p>
+        <ion-button fill="outline" (click)="load()">Retry</ion-button>
+      </div>
+    </ng-template>
+
+    <ng-template #emptyTpl>
+      <div class="state-box empty">
+        <ion-icon name="book-outline"></ion-icon>
+        <p>No subject matches your current filters.</p>
+        <div class="empty-actions">
+          <ion-button fill="outline" (click)="clearFilters()">Clear Filters</ion-button>
+          <ion-button color="primary" (click)="openCreate()">Create Subject</ion-button>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</ion-content>

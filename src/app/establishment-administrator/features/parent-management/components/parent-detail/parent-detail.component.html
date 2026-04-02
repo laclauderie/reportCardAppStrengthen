@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Parent detail</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="resendInvite()" [disabled]="isLoading || isSaving || isSendingInvite">
+        {{ isSendingInvite ? 'Sending...' : 'Send invite' }}
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="loading" *ngIf="isLoading"><ion-spinner></ion-spinner></div>
+
+  <ng-container *ngIf="workspace && !isLoading">
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ workspace.parent.full_name }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <p>{{ workspace.parent.email || workspace.parent.whatsapp_number || workspace.parent.phone || 'No direct contact' }}</p>
+        <ion-badge [color]="workspace.invite_status === 'claimed' ? 'success' : workspace.invite_status === 'pending' ? 'warning' : 'medium'">{{ workspace.invite_status }}</ion-badge>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-segment [(ngModel)]="tab">
+      <ion-segment-button value="overview"><ion-label>Overview</ion-label></ion-segment-button>
+      <ion-segment-button value="profile"><ion-label>Profile</ion-label></ion-segment-button>
+      <ion-segment-button value="children"><ion-label>Children</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <ion-card *ngIf="tab === 'overview'">
+      <ion-card-header><ion-card-title>Communication overview</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <p>Preferred contact: {{ workspace.parent.preferred_contact_channel }}</p>
+        <p>Status: {{ workspace.parent.status }}</p>
+        <p>Linked children: {{ workspace.children.length }}</p>
+        <p *ngIf="hasAutomaticRetryMessage">
+          Automatic retry is active for queued parent invite emails. If the provider limit is reached, this parent invite will stay queued and be retried automatically by the scheduler when the retry time comes.
+        </p>
+        <p *ngIf="lastInviteStatusLabel">
+          Last invite result: <strong>{{ lastInviteStatusLabel }}</strong>
+        </p>
+        <ion-button size="small" fill="outline" (click)="resendInvite()" [disabled]="isLoading || isSaving || isSendingInvite">
+          {{ isSendingInvite ? 'Sending...' : 'Resend registration email' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="tab === 'profile'">
+      <ion-card-header><ion-card-title>Edit parent profile</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <div class="grid two">
+          <ion-item><ion-label position="stacked">Full name</ion-label><ion-input [(ngModel)]="form.full_name"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Email</ion-label><ion-input [(ngModel)]="form.email"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Phone</ion-label><ion-input [(ngModel)]="form.phone"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">WhatsApp</ion-label><ion-input [(ngModel)]="form.whatsapp_number"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Occupation</ion-label><ion-input [(ngModel)]="form.occupation"></ion-input></ion-item>
+          <ion-item>
+            <ion-label position="stacked">Status</ion-label>
+            <ion-select [(ngModel)]="form.status">
+              <ion-select-option value="active">active</ion-select-option>
+              <ion-select-option value="inactive">inactive</ion-select-option>
+              <ion-select-option value="archived">archived</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+        <ion-item><ion-label position="stacked">Notes</ion-label><ion-textarea [(ngModel)]="form.notes"></ion-textarea></ion-item>
+        <ion-button (click)="saveProfile()" [disabled]="isSaving">Save parent</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="tab === 'children'">
+      <ion-card-header><ion-card-title>Children reference</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let child of workspace.children">
+            <ion-label>
+              <h2>{{ child.student_name }}</h2>
+              <p>{{ child.reference_label }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

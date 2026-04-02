@@ -1,0 +1,41 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>Timetable slots</ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <ion-list *ngIf="entries.length; else noEntries">
+      <ion-item *ngFor="let e of entries; trackBy: trackEntry">
+        <ion-label>
+          <h2>{{ getDayLabel(e.day_of_week) }} · Slot {{ e.slot_order }}</h2>
+          <p>{{ e.class_name }} · {{ e.subject_name }}</p>
+          <p>{{ e.start_time || '--:--' }} - {{ e.end_time || '--:--' }} <span *ngIf="e.room">· {{ e.room }}</span></p>
+        </ion-label>
+
+        <ion-badge slot="end" [color]="isOwnedByCurrentTeacher(e) ? 'success' : (isAuthorized(e) ? 'primary' : 'warning')">
+          {{ isOwnedByCurrentTeacher(e) ? 'Assigned' : (isAuthorized(e) ? 'Authorized' : 'Mismatch') }}
+        </ion-badge>
+
+        <ion-button
+          slot="end"
+          size="small"
+          [disabled]="busyEntryId === e.timetable_entry_id || isOwnedByCurrentTeacher(e) || !isAuthorized(e)"
+          (click)="assign(e)">
+          Assign
+        </ion-button>
+
+        <ion-button
+          slot="end"
+          size="small"
+          color="medium"
+          [disabled]="busyEntryId === e.timetable_entry_id || !isOwnedByCurrentTeacher(e)"
+          (click)="unassign(e)">
+          Remove
+        </ion-button>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #noEntries>
+      <p>No authorized unassigned or teacher-owned timetable slots available for this filter.</p>
+    </ng-template>
+  </ion-card-content>
+</ion-card>

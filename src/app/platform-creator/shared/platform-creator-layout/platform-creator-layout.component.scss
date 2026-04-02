@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+ion-split-pane {
+  --side-width: 280px;
+  --side-max-width: 320px;
+}
+
+.menu-summary h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.menu-summary p {
+  margin: 0;
+  color: var(--ion-color-medium);
+  font-size: 0.92rem;
+}
+
+ion-list-header {
+  margin-top: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+ion-menu {
+  --width: 280px;
+  --max-width: 320px;
+}
+
+ion-menu ion-item {
+  --border-radius: 14px;
+  margin: 4px 8px;
+}
+
+.menu-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+
+ion-menu::part(backdrop) {
+  background: rgba(0, 0, 0, 0.28);
+}

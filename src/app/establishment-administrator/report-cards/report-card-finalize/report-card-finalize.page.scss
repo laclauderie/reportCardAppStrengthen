@@ -1,0 +1,26 @@
+.report-card-page {
+  --padding-start: 16px;
+  --padding-end: 16px;
+}
+
+.page-shell {
+  padding: 16px 0 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.loading-state {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.muted {
+  opacity: 0.76;
+}

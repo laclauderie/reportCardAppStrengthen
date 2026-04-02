@@ -1,0 +1,22 @@
+.form-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.checkbox-item {
+  --padding-start: 0;
+}
+
+.loading-wrap {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 24px 0;
+}

@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.loading-wrap {
+  min-height: 25vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+ion-card {
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.helper-note {
+  display: block;
+  margin-top: 12px;
+  color: var(--ion-color-medium);
+}

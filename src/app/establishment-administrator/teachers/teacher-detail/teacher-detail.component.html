@@ -1,0 +1,267 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/establishment-admin/teachers"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Teacher Detail</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()" [disabled]="loading">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && teacher as currentTeacher">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>{{ currentTeacher.employee_number || 'Teacher record' }}</ion-card-subtitle>
+        <ion-card-title>{{ currentTeacher.full_name }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="none">
+          <ion-item>
+            <ion-icon name="mail-outline" slot="start"></ion-icon>
+            <ion-label>
+              <h3>Email</h3>
+              <p>{{ currentTeacher.email || 'Not provided' }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="call-outline" slot="start"></ion-icon>
+            <ion-label>
+              <h3>Phone</h3>
+              <p>{{ currentTeacher.phone || currentTeacher.whatsapp_number || 'Not provided' }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="school-outline" slot="start"></ion-icon>
+            <ion-label>
+              <h3>Specialization</h3>
+              <p>{{ currentTeacher.specialization || 'Not provided' }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="person-outline" slot="start"></ion-icon>
+            <ion-label>
+              <h3>Status</h3>
+              <p>{{ currentTeacher.status || 'active' }}</p>
+            </ion-label>
+            <ion-badge [color]="currentTeacher.user_id ? 'success' : 'warning'">
+              {{ currentTeacher.user_id ? 'Registered' : 'Invite pending' }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <div class="ion-margin-top">
+          <ion-badge color="primary" class="ion-margin-end">Assignments: {{ activeAssignmentsCount }}</ion-badge>
+          <ion-badge color="success" class="ion-margin-end">Grade entry enabled: {{ gradeEnabledCount }}</ion-badge>
+          <ion-badge color="tertiary" class="ion-margin-end">Timetable slots: {{ assignedTimetableCount }}</ion-badge>
+          <ion-badge color="medium">Class master: {{ masterClasses.length }}</ion-badge>
+        </div>
+
+        <div class="ion-margin-top" *ngIf="loadSummary">
+          <ion-note color="medium">
+            Teacher load is validated against 4h/day and 20h/week before subject or timetable assignment is saved.
+          </ion-note>
+          <div class="ion-margin-top">
+            <ion-badge *ngFor="let badge of loadSummaryBadges" [color]="badge.color" class="ion-margin-end">
+              {{ badge.label }}
+            </ion-badge>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Teacher timetable sharing</ion-card-title>
+        <ion-card-subtitle>Useful on both computer and phone. This supports copy, download, and email without changing the existing timetable allocation workflow.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-note color="medium">The generated message uses the teacher timetable only. If a class still has slots without a teacher, those slots remain outside this teacher copy.</ion-note>
+        <div class="ion-margin-top">
+          <ion-button size="small" (click)="copyTeacherTimetable()" [disabled]="timetableActionBusy">Copy timetable</ion-button>
+          <ion-button size="small" fill="outline" (click)="downloadTeacherTimetable()" [disabled]="timetableActionBusy">Download .txt</ion-button>
+          <ion-button size="small" fill="outline" color="primary" (click)="emailTeacherTimetable()" [disabled]="timetableActionBusy || !currentTeacher.email">Email teacher</ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Editable profile</ion-card-title>
+        <ion-card-subtitle>Safer for the establishment admin than re-creating the teacher record when contact details change.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content class="teacher-profile-form">
+        <ion-item>
+          <ion-label position="stacked">Full name</ion-label>
+          <ion-input
+            [(ngModel)]="editForm.full_name"
+            name="full_name"
+            aria-label="Full name"
+            placeholder="Enter full name">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Email</ion-label>
+          <ion-input
+            [(ngModel)]="editForm.email"
+            name="email"
+            type="email"
+            aria-label="Email"
+            placeholder="Enter email address">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Phone</ion-label>
+          <ion-input
+            [(ngModel)]="editForm.phone"
+            name="phone"
+            type="tel"
+            aria-label="Phone"
+            placeholder="Enter phone number">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">WhatsApp</ion-label>
+          <ion-input
+            [(ngModel)]="editForm.whatsapp_number"
+            name="whatsapp_number"
+            type="tel"
+            aria-label="WhatsApp number"
+            placeholder="Enter WhatsApp number">
+          </ion-input>
+        </ion-item><ion-item>
+          <ion-label position="stacked">Specialization</ion-label>
+          <ion-input
+            [(ngModel)]="editForm.specialization"
+            name="specialization"
+            aria-label="Specialization"
+            placeholder="Enter specialization">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Status</ion-label>
+          <ion-select
+            [(ngModel)]="editForm.status"
+            name="status"
+            aria-label="Status">
+            <ion-select-option value="active">Active</ion-select-option>
+            <ion-select-option value="inactive">Inactive</ion-select-option>
+            <ion-select-option value="suspended">Suspended</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <div class="form-actions ion-margin-top">
+          <ion-button (click)="saveProfile()" [disabled]="savingProfile || !isProfileDirty">
+            <ion-icon name="save-outline" slot="start"></ion-icon>
+            {{ savingProfile ? 'Saving...' : 'Save profile' }}
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <app-assign-subject
+      [teacherId]="currentTeacher.id"
+      [classes]="classes"
+      (assignmentSaved)="onAssignmentSaved()">
+    </app-assign-subject>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Class &amp; subject authorizations</ion-card-title>
+        <ion-card-subtitle>
+          This is the main establishment-admin control point for what the teacher can grade and what timetable slots should be assignable.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="ion-margin-bottom">
+          <ion-button size="small" color="success" [disabled]="bulkGradeBusy || !assignments.length" (click)="setAllGradeDelivery(true)">
+            <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+            Enable all grades
+          </ion-button>
+          <ion-button size="small" color="medium" [disabled]="bulkGradeBusy || !assignments.length" (click)="setAllGradeDelivery(false)">
+            <ion-icon name="shield-half-outline" slot="start"></ion-icon>
+            Disable all grades
+          </ion-button>
+        </div>
+
+        <ion-list *ngIf="assignments.length; else noAssignments">
+          <ion-item *ngFor="let assignment of assignments; trackBy: trackAssignment">
+            <ion-label>
+              <h2>{{ assignment.class_name }}</h2>
+              <p>{{ assignment.subject_name || 'General class assignment' }}</p>
+              <p *ngIf="assignment.is_primary_teacher">Primary teacher assignment</p>
+              <ion-note>
+                Created {{ assignment.created_at ? (assignment.created_at | date:'medium') : 'recently' }}
+              </ion-note>
+            </ion-label>
+
+            <ion-toggle
+              slot="end"
+              [checked]="assignment.can_enter_grades === true"
+              [disabled]="savingAssignmentIds.has(assignment.assignment_id)"
+              (ionChange)="toggleAssignmentGrades(assignment, $event.detail.checked)">
+            </ion-toggle>
+
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              [disabled]="removingAssignmentIds.has(assignment.assignment_id)"
+              (click)="removeAssignment(assignment)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </ion-item>
+        </ion-list>
+
+        <ng-template #noAssignments>
+          <ion-text color="medium">
+            <p>No class or subject assignment found for this teacher yet.</p>
+          </ion-text>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Timetable allocation</ion-card-title>
+        <ion-card-subtitle>
+          Only teacher-owned slots and unassigned slots that match this teacher’s existing authorizations are shown.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label>Filter by class</ion-label>
+          <ion-select [(ngModel)]="selectedTimetableClassId" (ionChange)="onTimetableClassChange()">
+            <ion-select-option value="all">All classes</ion-select-option>
+            <ion-select-option *ngFor="let item of classes; trackBy: trackClass" [value]="item.id">
+              {{ item.display_name || item.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-note color="medium" *ngIf="hiddenUnauthorizedTimetableCount > 0">
+          {{ hiddenUnauthorizedTimetableCount }} unassigned timetable slot(s) are hidden because the teacher is not yet authorized for the matching class-subject pair.
+        </ion-note>
+
+        <app-timetable-dnd
+          [teacherId]="currentTeacher.id"
+          [entries]="visibleTimetableEntries"
+          [allowedAssignmentKeys]="authorizedAssignmentKeys"
+          (entriesChanged)="onTimetableChanged()">
+        </app-timetable-dnd>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

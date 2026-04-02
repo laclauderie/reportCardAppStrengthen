@@ -1,0 +1,78 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/establishment-admin/report-cards"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Class report-card readiness</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="report-card-page">
+  <div class="page-shell" *ngIf="!loading; else loadingState">
+    <ion-card *ngIf="readiness; else errorState">
+      <ion-card-header>
+        <ion-card-title>{{ readiness.className }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>
+          This checkpoint helps the establishment admin validate that the selected class is ready for
+          report-card generation without filling grades directly. It separates class-subject links from teacher assignments so you can keep draft timetable work moving.
+        </p>
+
+        <p class="badge-row">
+          <ion-badge color="primary">{{ readiness.studentsCount }} students</ion-badge>
+          <ion-badge color="secondary">{{ readiness.subjectsCount }} subjects</ion-badge>
+          <ion-badge [color]="readiness.hasAllTeacherAssignments ? 'success' : 'warning'">
+            {{ readiness.missingTeacherSubjectsCount }} subject(s) without teacher
+          </ion-badge>
+          <ion-badge [color]="readiness.unlinkedStudentsCount ? 'warning' : 'success'">
+            {{ readiness.unlinkedStudentsCount }} students missing parent link
+          </ion-badge>
+        </p>
+
+        <ion-text color="warning" *ngIf="!readiness.hasAllTeacherAssignments">
+          <p>
+            Strict report-card generation is not ready yet, because some class-subject links still have no teacher assignment. You can still create a prototype run to preview the report-card structure, and your draft timetable may continue with subject-only slots.
+          </p>
+        </ion-text>
+
+        <ion-list>
+          <ion-item *ngFor="let subject of readiness.subjectCoverage">
+            <ion-label>
+              <h3>{{ subject.subjectName }}</h3>
+              <p>Coefficient: {{ subject.coefficient ?? '—' }}</p>
+            </ion-label>
+            <ion-note slot="end" [color]="subject.teacherCount ? 'success' : 'danger'">
+              {{ subject.teacherCount ? subject.teacherCount + ' teacher(s)' : 'Unassigned' }}
+            </ion-note>
+          </ion-item>
+        </ion-list>
+
+        <ion-list>
+          <ion-item *ngFor="let student of readiness.students">
+            <ion-label>
+              <h3>{{ student.studentName }}</h3>
+              <p>Matricule: {{ student.matricule || '—' }}</p>
+            </ion-label>
+            <ion-note slot="end" [color]="student.linkedParentsCount ? 'success' : 'warning'">
+              {{ student.linkedParentsCount ? student.linkedParentsCount + ' parent link(s)' : 'No parent link' }}
+            </ion-note>
+          </ion-item>
+        </ion-list>
+
+        <ion-button expand="block" (click)="createDraft()">Back to generation workspace</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-template #errorState>
+      <ion-text color="danger"><p>{{ error }}</p></ion-text>
+    </ng-template>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading class readiness…</p>
+    </div>
+  </ng-template>
+</ion-content>

@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/public/register"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Claim Parent Invite</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-text>
+    <p>Enter your invite details to create (or sign into) your account and activate access.</p>
+  </ion-text>
+
+  <ion-list>
+    <ion-item>
+      <ion-label position="stacked">Invite code</ion-label>
+      <ion-input [(ngModel)]="code" placeholder="e.g. ABC123" (ionInput)="formatCode()"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Full name</ion-label>
+      <ion-input [(ngModel)]="fullName" placeholder="Your full name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Phone (optional)</ion-label>
+      <ion-input [(ngModel)]="phone" placeholder="+237 ..."></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Email</ion-label>
+      <ion-input [(ngModel)]="email" type="email" placeholder="name@example.com"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Password</ion-label>
+      <ion-input [(ngModel)]="password" type="password" placeholder="••••••••"></ion-input>
+    </ion-item>
+
+    <ion-item *ngIf="!existingAccount">
+      <ion-label position="stacked">Confirm password</ion-label>
+      <ion-input [(ngModel)]="confirmPassword" type="password" placeholder="••••••••"></ion-input>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label>Already have an account?</ion-label>
+      <ion-input
+        readonly
+        [value]="existingAccount ? 'Yes (sign in)' : 'No (create account)'"
+        (click)="existingAccount = !existingAccount"
+      ></ion-input>
+    </ion-item>
+
+    <ion-note>
+      Tip: click the “Already have an account?” row to switch between Sign up and Sign in.
+    </ion-note>
+  </ion-list>
+
+  <ion-button expand="block" (click)="submit()" [disabled]="busy">
+    <ion-spinner *ngIf="busy" name="crescent" class="ion-margin-end"></ion-spinner>
+    Claim invite
+  </ion-button>
+</ion-content>

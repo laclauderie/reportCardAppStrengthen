@@ -1,0 +1,207 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Student detail</ion-title>
+  </ion-toolbar>
+</ion-header>
+       
+<ion-content class="ion-padding">
+  <div class="loading" *ngIf="isLoading"><ion-spinner></ion-spinner></div>
+
+  <ng-container *ngIf="workspace && !isLoading">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ workspace.student.full_name }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="top-grid">
+          <div><strong>Matricule</strong><p>{{ workspace.student.matricule || 'Auto-generated' }}</p></div>
+          <div><strong>Invite</strong><p>{{ workspace.invite_status }}</p></div>
+          <div><strong>Current year</strong><p>{{ workspace.current_academic_year?.name || 'Not configured yet' }}</p></div>
+          <div><strong>Parents</strong><p>{{ workspace.linked_parents.length }}</p></div>
+        </div>
+
+        <div class="badges">
+          <ion-badge [color]="workspace.readiness.can_receive_invite ? 'success' : 'warning'">
+            {{ workspace.readiness.can_receive_invite ? 'Contact ready' : 'No email for invite' }}
+          </ion-badge>
+          <ion-badge [color]="workspace.readiness.is_enrolled_this_year ? 'success' : 'medium'">
+            {{ workspace.readiness.is_enrolled_this_year ? 'Enrolled this year' : 'Not enrolled this year' }}
+          </ion-badge>
+          <ion-badge [color]="workspace.readiness.can_reenroll_this_year ? 'tertiary' : 'medium'" *ngIf="workspace.enrollment_history.length">
+            {{ workspace.readiness.can_reenroll_this_year ? 'Eligible for re-enrollment' : 'History available' }}
+          </ion-badge>
+        </div>
+
+        <p class="hint">{{ workspace.readiness.report_card_ready_hint }}</p>
+        <p class="hint secondary">{{ workspace.readiness.next_action_hint }}</p>
+
+        <div class="invite-panel">
+          <div class="invite-panel__content">
+            <strong>Student registration access</strong>
+            <p *ngIf="latestInviteCode; else noInviteYet">
+              Code: <span class="invite-code">{{ latestInviteCode }}</span><br />
+              Destination: {{ latestInviteEmail || 'No email' }}
+              <span *ngIf="latestInviteDeliveryStatus">· {{ latestInviteDeliveryStatus }}</span>
+            </p>
+            <ng-template #noInviteYet>
+              <p>No student registration code exists yet for this profile.</p>
+            </ng-template>
+          </div>
+          <div class="actions">
+            <ion-button size="small" (click)="generateAndSendInvite()" [disabled]="isInviting || !canSendInvite">
+              {{ inviteActionLabel }}
+            </ion-button>
+            <ion-button size="small" fill="outline" (click)="resendLatestInviteEmail()" [disabled]="isInviting || !canSendInvite">
+              Send existing code again
+            </ion-button>
+          </div>
+        </div>
+
+        <div class="lifecycle-grid">
+          <div class="lifecycle-card" *ngFor="let step of lifecycleStates">
+            <div class="lifecycle-card__top">
+              <strong>{{ step.label }}</strong>
+              <ion-badge [color]="badgeTone(step)">{{ step.done ? 'Done' : 'Pending' }}</ion-badge>
+            </div>
+            <p>{{ step.description }}</p>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-segment [(ngModel)]="tab">
+      <ion-segment-button value="overview"><ion-label>Overview</ion-label></ion-segment-button>
+      <ion-segment-button value="profile"><ion-label>Profile</ion-label></ion-segment-button>
+      <ion-segment-button value="enrollment"><ion-label>Enrollment</ion-label></ion-segment-button>
+      <ion-segment-button value="parents"><ion-label>Parents</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <ion-card *ngIf="tab === 'overview'">
+      <ion-card-header><ion-card-title>Operational summary</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <div class="grid two compact">
+          <div><strong>Status</strong><p>{{ workspace.student.status }}</p></div>
+          <div><strong>Study level</strong><p>{{ workspace.student.study_level || '—' }}</p></div>
+          <div><strong>Current class</strong><p>{{ workspace.current_year_enrollment?.class_name || 'Not enrolled this year' }}</p></div>
+          <div><strong>Current academic year</strong><p>{{ workspace.current_academic_year?.name || '—' }}</p></div>
+          <div><strong>Student user claim</strong><p>{{ workspace.student.user_id ? 'Claimed' : 'Pending' }}</p></div>
+          <div><strong>Date of birth</strong><p>{{ workspace.student.date_of_birth || '—' }}</p></div>
+          <div><strong>Last known class</strong><p>{{ workspace.latest_enrollment?.class_name || '—' }}</p></div>
+          <div><strong>Last known year</strong><p>{{ workspace.latest_enrollment?.academic_year_name || '—' }}</p></div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="tab === 'profile'">
+      <ion-card-header><ion-card-title>Edit profile</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <div class="grid two">
+          <ion-item><ion-label position="stacked">Full name</ion-label><ion-input [(ngModel)]="profileForm.full_name"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Matricule</ion-label><ion-input [value]="workspace.student.matricule || 'Auto-generated'" readonly="true"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Email</ion-label><ion-input [(ngModel)]="profileForm.email"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Phone</ion-label><ion-input [(ngModel)]="profileForm.phone"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">WhatsApp</ion-label><ion-input [(ngModel)]="profileForm.whatsapp_number"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Study level</ion-label><ion-input [(ngModel)]="profileForm.study_level"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Date of birth</ion-label><ion-input type="date" [(ngModel)]="profileForm.date_of_birth"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Place of birth</ion-label><ion-input [(ngModel)]="profileForm.place_of_birth"></ion-input></ion-item>
+          <ion-item>
+            <ion-label position="stacked">Status</ion-label>
+            <ion-select [(ngModel)]="profileForm.status">
+              <ion-select-option value="active">active</ion-select-option>
+              <ion-select-option value="inactive">inactive</ion-select-option>
+              <ion-select-option value="transferred">transferred</ion-select-option>
+              <ion-select-option value="withdrawn">withdrawn</ion-select-option>
+              <ion-select-option value="graduated">graduated</ion-select-option>
+              <ion-select-option value="archived">archived</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+        <ion-item><ion-label position="stacked">Notes</ion-label><ion-textarea [(ngModel)]="profileForm.notes"></ion-textarea></ion-item>
+        <ion-button (click)="saveProfile()" [disabled]="isSaving">Save profile</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="tab === 'enrollment'">
+      <ion-card-header><ion-card-title>{{ enrollmentIntroTitle }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <div class="callout">
+          <strong>Keep the same student. Create a new enrollment.</strong>
+          <p>
+            Former students should stay on the same profile and matricule. Use this form to create or update the academic-year enrollment for
+            {{ selectedAcademicYearName }}.
+          </p>
+        </div>
+
+        <div class="grid two">
+          <ion-item>
+            <ion-label position="stacked">Academic year</ion-label>
+            <ion-select [(ngModel)]="enrollmentForm.academic_year_id" (ionChange)="refreshEnrollmentValidation()">
+              <ion-select-option *ngFor="let year of references.academicYears" [value]="year.id">{{ year.name }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-label position="stacked">Class</ion-label>
+            <ion-select [(ngModel)]="enrollmentForm.class_id" (ionChange)="refreshEnrollmentValidation()">
+              <ion-select-option *ngFor="let item of references.classes" [value]="item.id">{{ item.display_name || item.name }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item><ion-label position="stacked">Enrollment number</ion-label><ion-input [(ngModel)]="enrollmentForm.enrollment_number"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Enrollment date</ion-label><ion-input type="date" [(ngModel)]="enrollmentForm.enrollment_date"></ion-input></ion-item>
+        </div>
+
+        <div class="validation-box" *ngIf="enrollmentValidation">
+          <div class="validation-box__top">
+            <strong>{{ enrollmentValidation.title }}</strong>
+            <ion-badge [color]="validationTone()">{{ enrollmentValidation.status }}</ion-badge>
+          </div>
+          <p *ngFor="let message of enrollmentValidation.messages">• {{ message }}</p>
+        </div>
+
+        <div class="actions">
+          <ion-button (click)="saveEnrollment()" [disabled]="isSaving || enrollmentValidation?.status === 'blocked'">
+            {{ enrollmentButtonLabel }}
+          </ion-button>
+          <ion-button color="warning" fill="outline" (click)="withdrawCurrentEnrollment()" [disabled]="!workspace.current_enrollment || isSaving">
+            Withdraw active enrollment
+          </ion-button>
+        </div>
+
+        <ion-card class="inner-card">
+          <ion-card-header><ion-card-title>Enrollment history</ion-card-title></ion-card-header>
+          <ion-card-content>
+            <ion-list *ngIf="workspace.enrollment_history.length">
+              <ion-item *ngFor="let item of workspace.enrollment_history">
+                <ion-label>
+                  <div class="item-heading">
+                    <h2>{{ item.class_name || 'No class' }} · {{ item.academic_year_name || 'No year' }}</h2>
+                    <ion-badge [color]="historyTone(item.status)">{{ item.status }}</ion-badge>
+                  </div>
+                  <p>{{ item.enrollment_number || 'Enrollment number auto-generated' }} · {{ item.enrollment_date || 'No date' }}</p>
+                </ion-label>
+              </ion-item>
+            </ion-list>
+            <p class="hint secondary" *ngIf="!workspace.enrollment_history.length">No academic-year enrollments yet. The first saved row will activate this student for grading and report-card workflows.</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="tab === 'parents'">
+      <ion-card-header><ion-card-title>Linked parents</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item button detail="true" *ngFor="let parent of workspace.linked_parents" (click)="openParent(parent.parent_record_id)">
+            <ion-label>
+              <h2>{{ parent.parent_name }}</h2>
+              <p>{{ parent.relationship_type }} · {{ parent.parent_email || parent.parent_whatsapp_number || parent.parent_phone || 'No direct contact' }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

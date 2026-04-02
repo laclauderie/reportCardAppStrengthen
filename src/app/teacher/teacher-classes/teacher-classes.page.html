@@ -1,0 +1,161 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>My classes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadData()" [disabled]="loading">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="teacher-classes-page ion-padding">
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>{{ context?.establishmentName || 'Teacher workspace' }}</ion-card-subtitle>
+        <ion-card-title>Teaching scope</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="filters-grid">
+          <div>
+            <ion-label class="filter-label">Class</ion-label>
+            <ion-select interface="popover" [(ngModel)]="selectedClassId" (ionChange)="onSelectionChange()">
+              <ion-select-option value="">All linked classes</ion-select-option>
+              <ion-select-option *ngFor="let option of classOptions" [value]="option.classId">
+                {{ option.className }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+
+          <div>
+            <ion-label class="filter-label">Subject</ion-label>
+            <ion-select interface="popover" [(ngModel)]="selectedSubjectId" (ionChange)="onSelectionChange()">
+              <ion-select-option value="">All linked subjects</ion-select-option>
+              <ion-select-option *ngFor="let option of subjectOptions" [value]="option.subjectId">
+                {{ option.subjectName }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+
+        <ion-searchbar
+          [(ngModel)]="search"
+          placeholder="Search students by name or matricule"
+          (ionInput)="onSearchChange()"
+        ></ion-searchbar>
+
+        <div class="action-row">
+          <ion-button color="primary" (click)="openGradebook()">Open gradebook for this filter</ion-button>
+        </div>
+
+        <ion-segment [(ngModel)]="selectedView">
+          <ion-segment-button value="assignments">
+            <ion-label>Assignments</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="students">
+            <ion-label>Students</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="parents">
+            <ion-label>Parents</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="timetable">
+            <ion-label>Timetable</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedView === 'assignments'">
+      <ion-card-header>
+        <ion-card-title>Assigned class subjects</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="empty-state" *ngIf="!subjectOptions.length">No class-subject assignment is linked to this teacher yet.</div>
+        <ion-list lines="inset" *ngIf="subjectOptions.length">
+          <ion-item *ngFor="let link of subjectOptions">
+            <ion-label>
+              <h3>{{ classDisplay(link) }} • {{ link.subjectName }}</h3>
+              <p>
+                Grade entry: {{ link.canEnterGrades ? 'Allowed' : 'Blocked' }}
+                <span *ngIf="link.isPrimaryTeacher"> • Primary teacher</span>
+              </p>
+            </ion-label>
+            <ion-chip [color]="statusTone(link.assignmentStatus)">{{ link.assignmentStatus || 'unknown' }}</ion-chip>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedView === 'students'">
+      <ion-card-header>
+        <ion-card-title>Students in scope</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="empty-state" *ngIf="!students.length">No student matches the current filter.</div>
+        <ion-list lines="inset" *ngIf="students.length">
+          <ion-item *ngFor="let student of students">
+            <ion-label>
+              <h3>{{ student.studentName }}</h3>
+              <p>{{ student.className }} • {{ student.subjectName }}</p>
+              <p *ngIf="student.matricule || student.enrollmentStatus">
+                {{ student.matricule || 'No matricule' }}
+                <span *ngIf="student.enrollmentStatus"> • {{ student.enrollmentStatus }}</span>
+              </p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedView === 'parents'">
+      <ion-card-header>
+        <ion-card-title>Parent contacts</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="empty-state" *ngIf="!parents.length">No parent contact is available for the current filter.</div>
+        <ion-list lines="inset" *ngIf="parents.length">
+          <ion-item *ngFor="let parent of parents">
+            <ion-label>
+              <h3>{{ parent.parentName }} • {{ parent.studentName }}</h3>
+              <p>{{ parent.className }} • {{ parent.subjectName }}</p>
+              <p>
+                {{ parent.parentEmail || parent.parentPhone || parent.parentWhatsapp || 'No contact info' }}
+                <span *ngIf="parent.relationshipType"> • {{ parent.relationshipType }}</span>
+              </p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedView === 'timetable'">
+      <ion-card-header>
+        <ion-card-title>Timetable for the current filter</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="empty-state" *ngIf="!timetable.length">No timetable slot matches the selected class and subject.</div>
+        <ion-list lines="inset" *ngIf="timetable.length">
+          <ion-item *ngFor="let entry of timetable">
+            <ion-label>
+              <h3>{{ dayLabel(entry.dayOfWeek) }} • {{ timeRange(entry) }}</h3>
+              <p>{{ entry.className }} • {{ entry.subjectName }}</p>
+              <p *ngIf="entry.room || entry.notes">
+                {{ entry.room || 'Room not set' }}<span *ngIf="entry.notes"> • {{ entry.notes }}</span>
+              </p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

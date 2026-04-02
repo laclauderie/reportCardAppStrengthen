@@ -1,0 +1,205 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Academic Management</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Setup Progress</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-chip color="primary">
+        <ion-label>{{ completionLabel }}</ion-label>
+      </ion-chip>
+      <ion-note class="ion-display-block ion-margin-top">
+        Use the smart setup assistant to generate periods, grade levels, recommended subject packs, and assignment flows for Cameroon-oriented schools.
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Setup Wizard Integration</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-chip color="warning">
+        <ion-label>Shared context</ion-label>
+      </ion-chip>
+      <ion-note class="ion-display-block ion-margin-top">
+        {{ setupContextLabel }}
+      </ion-note>
+      <ion-note class="ion-display-block ion-margin-top">
+        This Academic Management page now reuses the setup wizard context. Update the context here, or open the wizard to review the grade-level tree before continuing.
+      </ion-note>
+      <div class="ion-margin-top action-group">
+        <ion-button color="warning" (click)="openSetupWizard()">
+          Open setup wizard
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="sparkles-outline" class="ion-margin-end"></ion-icon>
+        Smart Setup Assistant
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">Education subsystem</ion-label>
+        <ion-select [(ngModel)]="context.educationSubsystem" interface="popover" (ionChange)="onContextChanged()">
+          <ion-select-option *ngFor="let item of subsystemOptions" [value]="item">{{ item }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Study level</ion-label>
+        <ion-select [(ngModel)]="context.studyLevel" interface="popover" (ionChange)="onContextChanged()">
+          <ion-select-option *ngFor="let item of studyLevelOptions; trackBy: trackByStudyLevel" [value]="item.value">
+            {{ item.label }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-note *ngIf="selectedStudyLevelOption" class="ion-display-block ion-margin-bottom ion-padding-start">
+        {{ selectedStudyLevelOption.help }}
+      </ion-note>
+
+      <ion-item>
+        <ion-label position="stacked">Academic year</ion-label>
+        <ion-select [(ngModel)]="selectedAcademicYearId" interface="popover">
+          <ion-select-option *ngFor="let year of academicYears; trackBy: trackById" [value]="year.id">
+            {{ year.name }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <div class="ion-margin-top action-group">
+        <ion-button [disabled]="!canCreateRecommendedPeriods" (click)="createRecommendedPeriods()">
+          Create smart periods
+        </ion-button>
+        <ion-button color="tertiary" [disabled]="!canCreateRecommendedGradeLevels" (click)="createRecommendedGradeLevels()">
+          Create recommended grade levels
+        </ion-button>
+        <ion-button color="success" [disabled]="!canCreateRecommendedSubjects" (click)="createRecommendedSubjects()">
+          Create recommended subjects
+        </ion-button>
+        <ion-button color="secondary" [disabled]="!canBulkAssignRecommendedSubjects" (click)="assignRecommendedSubjectsToSelectedClasses()">
+          Assign recommended subjects
+        </ion-button>
+      </div>
+
+      <ion-note class="ion-display-block ion-margin-top">
+        {{ periodAdvice }}
+      </ion-note>
+      <ion-note class="ion-display-block ion-margin-top">
+        {{ gradeLevelAdvice }}
+      </ion-note>
+      <ion-note class="ion-display-block ion-margin-top">
+        {{ subjectAdvice }}
+      </ion-note>
+      <ion-note class="ion-display-block ion-margin-top">
+        {{ assignAdvice }}
+      </ion-note>
+      <ion-note *ngIf="matchingGradeLevelsWithoutAssignments > 0" color="secondary" class="ion-display-block ion-margin-top">
+        Ready to assign on {{ matchingGradeLevelsWithoutAssignments }} matching grade level(s) without subjects.
+      </ion-note>
+
+      <ion-note *ngIf="smartActionLoading" class="ion-display-block ion-margin-top">
+        Applying smart setup…
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Suggested grade levels</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let gradeLevel of previewGradeLevels">
+          <ion-label>
+            <h3>{{ gradeLevel.name }}</h3>
+            <p>{{ gradeLevel.education_subsystem }} • {{ gradeLevel.study_level }} • Stage {{ gradeLevel.cycle_stage }}</p>
+          </ion-label>
+          <ion-badge color="tertiary">{{ gradeLevel.code || '—' }}</ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Suggested academic periods</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let period of previewPeriods">
+          <ion-label>
+            <h3>{{ period.name }}</h3>
+            <p>{{ period.periodType | titlecase }} • #{{ period.sortOrder }}</p>
+            <p *ngIf="period.startDate && period.endDate">{{ period.startDate }} → {{ period.endDate }}</p>
+          </ion-label>
+          <ion-badge color="secondary">{{ period.code || '—' }}</ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Suggested subjects</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let subject of previewSubjects">
+          <ion-label>
+            <h3>{{ subject.name }}</h3>
+            <p>{{ subject.subjectGroup || 'General' }} • Coef {{ subject.coefficient }} • /{{ subject.maxScore }}</p>
+          </ion-label>
+          <ion-badge color="success">{{ subject.code || '—' }}</ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="loading">
+    <ion-card-content class="ion-text-center">
+      <ion-spinner></ion-spinner>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="!loading">
+    <ion-card-header>
+      <ion-card-title>Management areas</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let card of setupCards">
+          <ion-icon slot="start" [name]="card.icon"></ion-icon>
+          <ion-label>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+          </ion-label>
+          <ion-badge [color]="card.color">{{ card.count }}</ion-badge>
+          <ion-button slot="end" size="small" [color]="card.color" (click)="openPath(card.target)">
+            {{ card.actionLabel }}
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-note *ngIf="errorMessage" color="danger" class="ion-padding-top ion-display-block">
+    {{ errorMessage }}
+  </ion-note>
+</ion-content>

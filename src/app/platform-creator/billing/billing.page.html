@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/platform-creator/dashboard"></ion-back-button></ion-buttons>
+    <ion-title>Billing</ion-title>
+    <ion-buttons slot="end"><ion-button fill="clear" (click)="reload()" [disabled]="loading">Refresh</ion-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-spinner *ngIf="loading" class="page-spinner"></ion-spinner>
+
+  <ion-text color="danger" *ngIf="errorMsg"><p>{{ errorMsg }}</p></ion-text>
+
+  <ion-card *ngFor="let r of rows">
+    <ion-card-header>
+      <ion-card-title>{{ r.establishment_name }}</ion-card-title>
+      <ion-card-subtitle>{{ r.status }} • plan: {{ r.plan }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="meta">
+        <div><strong>ID:</strong> {{ r.establishment_id }}</div>
+        <div *ngIf="r.current_period_end"><strong>Period end:</strong> {{ r.current_period_end | date:'medium' }}</div>
+      </div>
+      <ion-button [color]="r.status === 'suspended' ? 'success' : 'danger'" (click)="toggle(r)" [disabled]="togglingId === r.establishment_id">
+        {{ r.status === 'suspended' ? 'Unsuspend' : 'Suspend' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

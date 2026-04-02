@@ -1,0 +1,133 @@
+.report-card-page {
+  --padding-start: 16px;
+  --padding-end: 16px;
+}
+
+.page-shell {
+  padding: 16px 0 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.loading-state {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.muted {
+  opacity: 0.72;
+}
+
+.preview-card {
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.card-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  opacity: 0.72;
+  margin-bottom: 6px;
+}
+
+.badge-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-box {
+  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.08));
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.summary-box span {
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
+.summary-box strong {
+  font-size: 1.1rem;
+}
+
+.comment-box {
+  border-left: 4px solid var(--ion-color-primary);
+  padding-left: 12px;
+}
+
+.subjects-shell {
+  margin-top: 16px;
+  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.08));
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.subjects-head,
+.subject-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 2fr) 70px 80px 70px;
+  gap: 8px;
+  align-items: start;
+  padding: 12px;
+}
+
+.subjects-head {
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.subject-row + .subject-row {
+  border-top: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.08));
+}
+
+.subject-main {
+  display: grid;
+  gap: 4px;
+}
+
+.subject-main small {
+  opacity: 0.72;
+}
+
+@media (max-width: 640px) {
+  .card-head {
+    flex-direction: column;
+  }
+
+  .badge-stack {
+    justify-content: flex-start;
+  }
+
+  .subjects-head {
+    display: none;
+  }
+
+  .subject-row {
+    grid-template-columns: 1fr;
+  }
+
+  .subject-row > div:not(.subject-main) {
+    font-size: 0.92rem;
+  }
+}

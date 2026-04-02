@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Edit Class</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="primary" [disabled]="isLoading() || isSubmitting()" (click)="save()">
+        <ion-icon slot="start" name="save-outline"></ion-icon>
+        Save
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+      
+<ion-content class="class-edit-page">
+  <div class="page-shell">
+    <ng-container *ngIf="!isLoading(); else loadingTpl">
+      <ng-container *ngIf="!loadError(); else errorTpl">
+        <ion-card *ngIf="summary() as s">
+          <ion-card-header>
+            <ion-card-title>{{ s.display_name || s.name }}</ion-card-title>
+            <ion-card-subtitle>
+              Update class identity and assignments. Structural changes are locked once students or teachers are attached.
+            </ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-badge color="warning" *ngIf="structuralLocked()">Structure locked</ion-badge>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Academic context</ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="form-grid">
+            <ion-item>
+              <ion-label position="stacked">Academic Year</ion-label>
+              <ion-select [(ngModel)]="form.academic_year_id" [disabled]="structuralLocked()">
+                <ion-select-option *ngFor="let item of academicYears()" [value]="item.id">{{ item.name }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Education System</ion-label>
+              <ion-select [(ngModel)]="form.education_subsystem" [disabled]="structuralLocked()" (ionChange)="onEducationSubsystemChange()">
+                <ion-select-option value="Anglophone">Anglophone</ion-select-option>
+                <ion-select-option value="Francophone">Francophone</ion-select-option>
+                <ion-select-option value="Bilingual">Bilingual</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Study Level</ion-label>
+              <ion-select [(ngModel)]="form.study_level" [disabled]="structuralLocked()" (ionChange)="onStudyLevelChange()">
+                <ion-select-option *ngFor="let level of filteredStudyLevels()" [value]="level">{{ studyLevelLabel(level) }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Grade Level</ion-label>
+              <ion-select [(ngModel)]="form.grade_level_id" [disabled]="structuralLocked()" (ionChange)="onGradeLevelChange()">
+                <ion-select-option *ngFor="let item of filteredGradeLevels()" [value]="item.id">{{ item.name }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Class identity</ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="form-grid">
+            <ion-item class="full-span">
+              <ion-label position="stacked">Display name</ion-label>
+              <ion-input [(ngModel)]="form.name_override" placeholder="Example: Form 1 A"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Section</ion-label>
+              <ion-input [(ngModel)]="form.section" placeholder="A"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Stream / Series</ion-label>
+              <ion-input [(ngModel)]="form.stream" placeholder="Science / D / C"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Capacity</ion-label>
+              <ion-input type="number" [(ngModel)]="form.capacity"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Status</ion-label>
+              <ion-select [(ngModel)]="form.status">
+                <ion-select-option *ngFor="let item of statusOptions" [value]="item.value">{{ item.label }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Class Master Teacher</ion-label>
+              <ion-select [(ngModel)]="form.class_master_teacher_record_id">
+                <ion-select-option value="">Assign later</ion-select-option>
+                <ion-select-option *ngFor="let teacher of teachers()" [value]="teacher.id">{{ teacher.full_name }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingTpl>
+      <div class="state-box"><ion-spinner name="crescent"></ion-spinner><p>Loading class...</p></div>
+    </ng-template>
+
+    <ng-template #errorTpl>
+      <div class="state-box error"><p>{{ loadError() }}</p><ion-button fill="outline" (click)="reload()">Retry</ion-button></div>
+    </ng-template>
+  </div>
+</ion-content>

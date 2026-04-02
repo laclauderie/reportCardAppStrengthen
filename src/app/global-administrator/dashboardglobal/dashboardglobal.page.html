@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="reload()" [disabled]="loading">Refresh</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-spinner *ngIf="loading" class="page-spinner"></ion-spinner>
+
+  <ion-grid *ngIf="!loading">
+    <ion-row>
+      <ion-col size="12" sizeMd="4">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ establishmentsCount }}</ion-card-title>
+            <ion-card-subtitle>Scoped establishments</ion-card-subtitle>
+          </ion-card-header>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="12" sizeMd="8">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Billing overview</ion-card-title>
+            <ion-card-subtitle>Across your scoped establishments</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-list lines="none">
+              <ion-item>
+                <ion-label>Trial</ion-label>
+                <ion-badge slot="end">{{ countByStatus('trial') }}</ion-badge>
+              </ion-item>
+              <ion-item>
+                <ion-label>Active</ion-label>
+                <ion-badge slot="end">{{ countByStatus('active') }}</ion-badge>
+              </ion-item>
+              <ion-item>
+                <ion-label>Past due</ion-label>
+                <ion-badge slot="end">{{ countByStatus('past_due') }}</ion-badge>
+              </ion-item>
+              <ion-item>
+                <ion-label>Suspended</ion-label>
+                <ion-badge slot="end">{{ countByStatus('suspended') }}</ion-badge>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

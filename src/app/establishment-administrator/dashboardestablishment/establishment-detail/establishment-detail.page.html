@@ -1,0 +1,186 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to dashboard">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Establishment details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card *ngIf="loading">
+    <ion-card-content class="loading-wrap">
+      <ion-spinner></ion-spinner>
+    </ion-card-content>
+  </ion-card>
+
+  <ng-container *ngIf="!loading">
+    <ion-card *ngIf="establishment">
+      <ion-card-header>
+        <ion-card-title>{{ establishment.name || 'Establishment' }}</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-note class="helper-note">
+          Review and update the establishment information below. These settings are used across the platform for administration, communication, and report card context.
+        </ion-note>
+
+        <ion-item>
+          <ion-label position="stacked">Establishment ID</ion-label>
+          <ion-input [value]="establishment.id" readonly="true"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Establishment name</ion-label>
+          <ion-input
+            [(ngModel)]="form.name"
+            placeholder="Enter establishment name">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Education system</ion-label>
+          <ion-select
+            [(ngModel)]="form.education_system"
+            interface="popover"
+            placeholder="Select education system">
+            <ion-select-option value="CM-EN">CM-EN</ion-select-option>
+            <ion-select-option value="CM-FR">CM-FR</ion-select-option>
+            <ion-select-option value="CM-BI">CM-BI</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Code</ion-label>
+          <ion-input
+            [(ngModel)]="form.code"
+            placeholder="Enter establishment code">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Email</ion-label>
+          <ion-input
+            type="email"
+            [(ngModel)]="form.email"
+            placeholder="Enter official email">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Phone</ion-label>
+          <ion-input
+            [(ngModel)]="form.phone"
+            placeholder="Enter phone number">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Address</ion-label>
+          <ion-input
+            [(ngModel)]="form.address"
+            placeholder="Enter address">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">City</ion-label>
+          <ion-input
+            [(ngModel)]="form.city"
+            placeholder="Enter city">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Region</ion-label>
+          <ion-input
+            [(ngModel)]="form.region"
+            placeholder="Enter region">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Country</ion-label>
+          <ion-input
+            [(ngModel)]="form.country"
+            placeholder="Enter country">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Website</ion-label>
+          <ion-input
+            [(ngModel)]="form.website"
+            placeholder="https://example.com">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Description</ion-label>
+          <ion-textarea
+            autoGrow="true"
+            rows="5"
+            [(ngModel)]="form.description"
+            placeholder="Write a short description of the establishment">
+          </ion-textarea>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Status</ion-label>
+          <ion-select
+            [(ngModel)]="form.is_active"
+            interface="popover"
+            placeholder="Select status">
+            <ion-select-option [value]="true">Active</ion-select-option>
+            <ion-select-option [value]="false">Inactive</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-note class="helper-note">
+          The language field is not shown because it does not exist in the current <strong>establishments</strong> table.
+        </ion-note>
+
+        <ion-note class="helper-note" *ngIf="establishment.created_at">
+          Created on: {{ establishment.created_at | date:'medium' }}
+        </ion-note>
+
+        <ion-note class="helper-note" *ngIf="establishment.updated_at">
+          Last updated: {{ establishment.updated_at | date:'medium' }}
+        </ion-note>
+
+        <ion-button
+          expand="block"
+          class="ion-margin-top"
+          [disabled]="saving"
+          (click)="save()">
+          {{ saving ? 'Saving...' : 'Save establishment' }}
+        </ion-button>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          color="medium"
+          (click)="goBack()">
+          Back to dashboard
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!establishment">
+      <ion-card-header>
+        <ion-card-title>No establishment loaded</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-note class="helper-note">
+          The establishment could not be loaded for this administrator account.
+        </ion-note>
+
+        <ion-button expand="block" (click)="goBack()">
+          Back to dashboard
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

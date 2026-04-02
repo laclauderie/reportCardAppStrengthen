@@ -1,0 +1,251 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to academic periods">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Academic Period Details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-shell" *ngIf="loading">
+    <div class="state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading academic period...</p>
+    </div>
+  </div>
+
+  <div class="page-shell" *ngIf="!loading && notFound">
+    <ion-card>
+      <ion-card-content>
+        <p>Academic period not found.</p>
+        <ion-button fill="outline" (click)="goBack()">Back to list</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="page-shell" *ngIf="!loading && academicPeriod as period">
+    <ion-card class="hero-card">
+      <ion-card-content>
+        <div>
+          <p class="eyebrow">Academic period overview</p>
+          <h1>{{ form.name || period.name }}</h1>
+          <p>{{ academicYearName(form.academic_year_id?.toString()) }} · {{ typeLabel(form.period_type || period.period_type) }}</p>
+        </div>
+        <div class="badge-group">
+          <ion-badge color="success" *ngIf="form.is_current">Current</ion-badge>
+          <ion-badge color="medium" *ngIf="form.is_locked">Locked</ion-badge>
+          <ion-badge color="tertiary" *ngIf="form.is_finalized">Finalized</ion-badge>
+          <ion-badge color="warning" *ngIf="form.is_published">Published</ion-badge>
+          <ion-badge color="primary">{{ displayLifecycleLabel }}</ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Academic context assistant</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label>Education system (Cameroon)</ion-label>
+          <ion-select [(ngModel)]="context.educationSubsystem" (ionChange)="onSubsystemChanged()" interface="popover">
+            <ion-select-option value="Francophone">Francophone</ion-select-option>
+            <ion-select-option value="Anglophone">Anglophone</ion-select-option>
+            <ion-select-option value="Bilingual">Bilingual</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Study level</ion-label>
+          <ion-select [(ngModel)]="context.studyLevel" (ionChange)="onStudyLevelChanged()" interface="popover">
+            <ion-select-option *ngFor="let item of studyLevelOptions" [value]="item.value">
+              {{ item.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-note color="medium">
+          Suggestions below are generated from the selected academic year, Cameroon education system, and study level.
+        </ion-note>
+
+        <ion-note color="medium" *ngIf="context.educationSubsystem === 'Bilingual'">
+          Bilingual mode uses only shared stages: Nursery/Maternelle, Primary/Primaire, Secondary/Secondaire, Technical/Technique.
+        </ion-note>
+
+        <div class="state" *ngIf="previewLoading">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Refreshing recommended structure...</p>
+        </div>
+
+        <div class="suggestion-list" *ngIf="!previewLoading && previewItems.length">
+          <ion-card *ngFor="let item of previewItems; let i = index" class="suggestion-card">
+            <ion-card-content>
+              <div class="summary-row">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <div class="muted">
+                    {{ typeLabel(item.periodType) }} · Order {{ item.sortOrder }} · {{ item.startDate || '-' }} → {{ item.endDate || '-' }}
+                  </div>
+                </div>
+                <ion-button fill="outline" size="small" (click)="applyPreviewItem(i)">
+                  <ion-icon slot="start" name="copy-outline"></ion-icon>
+                  Apply
+                </ion-button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Edit academic period</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label position="stacked">Academic year</ion-label>
+          <ion-select [(ngModel)]="form.academic_year_id" (ionChange)="onAcademicYearChanged()" interface="popover">
+            <ion-select-option *ngFor="let year of academicYears" [value]="year.id">
+              {{ year.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Academic period name</ion-label>
+          <ion-input [(ngModel)]="form.name" placeholder="Enter academic period name"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Academic period type</ion-label>
+          <ion-select [(ngModel)]="form.period_type" interface="popover">
+            <ion-select-option value="term">Term</ion-select-option>
+            <ion-select-option value="trimester">Trimester</ion-select-option>
+            <ion-select-option value="sequence">Sequence</ion-select-option>
+            <ion-select-option value="semester">Semester</ion-select-option>
+            <ion-select-option value="year_total">Year Total</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Sort order</ion-label>
+          <ion-input type="number" [(ngModel)]="form.sort_order"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Start date</ion-label>
+          <ion-input type="date" [(ngModel)]="form.start_date"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">End date</ion-label>
+          <ion-input type="date" [(ngModel)]="form.end_date"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-checkbox slot="start" [(ngModel)]="form.is_current"></ion-checkbox>
+          <ion-label>Mark as current</ion-label>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-checkbox slot="start" [(ngModel)]="form.is_finalized"></ion-checkbox>
+          <ion-label>Finalized</ion-label>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-checkbox slot="start" [(ngModel)]="form.is_published"></ion-checkbox>
+          <ion-label>Published</ion-label>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-checkbox slot="start" [(ngModel)]="form.is_locked"></ion-checkbox>
+          <ion-label>Locked</ion-label>
+        </ion-item>
+
+        <ion-note color="medium">
+          Current range: {{ formatDate(form.start_date?.toString()) }} → {{ formatDate(form.end_date?.toString()) }}
+        </ion-note>
+
+        <ion-button expand="block" [disabled]="saving" (click)="save()">
+          <ion-icon slot="start" name="save-outline"></ion-icon>
+          Save changes
+        </ion-button>
+
+        <ion-button expand="block" fill="outline" [disabled]="saving || form.is_locked" (click)="setCurrent()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Set as current academic period
+        </ion-button>
+
+        <ion-button expand="block" fill="outline" color="medium" [disabled]="saving || deleting" (click)="toggleLocked()">
+          <ion-icon slot="start" [name]="form.is_locked ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
+          {{ form.is_locked ? 'Unlock academic period' : 'Lock academic period' }}
+        </ion-button>
+
+        <ion-button expand="block" fill="outline" color="danger" [disabled]="saving || deleting" (click)="deleteSingle()">
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Delete this academic period
+        </ion-button>
+
+        <ion-button expand="block" color="danger" [disabled]="saving || deleting" (click)="deleteBulkForAcademicYear()">
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Delete all academic periods of this academic year
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="dialog-backdrop" *ngIf="deleteDialogOpen" (click)="closeDeleteDialog()">
+    <div
+      class="delete-dialog"
+      [class.delete-dialog--warning]="deleteDialogAccent === 'warning'"
+      [class.delete-dialog--danger]="deleteDialogAccent === 'danger'"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-dialog-title"
+      aria-describedby="delete-dialog-message"
+    >
+      <div class="delete-dialog__badge">
+        {{ deleteDialogMode === 'bulk' ? 'Bulk delete' : 'Single delete' }}
+      </div>
+
+      <h2 id="delete-dialog-title">{{ deleteDialogTitle }}</h2>
+      <p id="delete-dialog-message">{{ deleteDialogMessage }}</p>
+
+      <div class="delete-dialog__summary" *ngIf="deleteDialogMode === 'single' && academicPeriod">
+        <span>Period</span>
+        <strong>{{ academicPeriod.name }}</strong>
+      </div>
+
+      <div class="delete-dialog__summary" *ngIf="deleteDialogMode === 'bulk'">
+        <span>Academic year</span>
+        <strong>{{ academicYearName(form.academic_year_id?.toString()) }}</strong>
+      </div>
+
+      <div class="delete-dialog__warning">
+        <strong>Warning:</strong> deleted data cannot be restored automatically.
+      </div>
+
+      <div class="delete-dialog__actions">
+        <ion-button fill="clear" color="medium" [disabled]="deleting" (click)="closeDeleteDialog()">
+          Cancel
+        </ion-button>
+
+        <ion-button
+          [color]="deleteDialogAccent === 'warning' ? 'warning' : 'danger'"
+          [disabled]="deleting"
+          (click)="confirmDeleteDialog()"
+        >
+          <ion-spinner slot="start" name="crescent" *ngIf="deleting"></ion-spinner>
+          <ion-icon slot="start" name="trash-outline" *ngIf="!deleting"></ion-icon>
+          {{ deleting ? 'Deleting...' : deleteDialogConfirmLabel }}
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

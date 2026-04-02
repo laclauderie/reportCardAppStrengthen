@@ -1,0 +1,291 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/establishment-admin/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Report card workflow</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="report-card-page">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button defaultHref="/establishment-admin/dashboard"></ion-back-button>
+      </ion-buttons>
+      <ion-title size="large">Report card workflow</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="page-shell" *ngIf="!loading; else loadingState">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Establishment admin end-to-end flow</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>
+          This flow stays aligned with the current state of your app: academic year, students,
+          parents, teachers, classes, and report-card generation. It lets the establishment admin
+          validate readiness, manage grade-sheet collection, generate draft report cards, finalize them,
+          and publish them.
+        </p>
+
+        <p class="muted helper-copy">
+          New: a <strong>late teacher reminder</strong> action is available for grade-sheet collection.
+          It only targets teachers whose grade sheet has not been received after the due date.
+        </p>
+
+        <ion-text color="danger" *ngIf="error"><p>{{ error }}</p></ion-text>
+        <ion-text color="success" *ngIf="success"><p>{{ success }}</p></ion-text>
+
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" sizeMd="4">
+              <ion-card class="metric-card">
+                <ion-card-content>
+                  <strong>{{ dashboard?.summary?.teachers ?? 0 }}</strong>
+                  <span>Teachers</span>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="12" sizeMd="4">
+              <ion-card class="metric-card">
+                <ion-card-content>
+                  <strong>{{ dashboard?.summary?.students ?? 0 }}</strong>
+                  <span>Students</span>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="12" sizeMd="4">
+              <ion-card class="metric-card">
+                <ion-card-content>
+                  <strong>{{ dashboard?.summary?.parents ?? 0 }}</strong>
+                  <span>Parents</span>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>1. Select the reporting scope</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item>
+            <ion-label position="stacked">Academic year</ion-label>
+            <ion-select [(ngModel)]="selectedAcademicYearId" (ionChange)="onAcademicYearChanged(selectedAcademicYearId)">
+              <ion-select-option *ngFor="let year of dashboard?.academicYears" [value]="year.id">
+                {{ year.name }}<span *ngIf="year.is_current"> (current)</span>
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Period / term</ion-label>
+            <ion-select [(ngModel)]="selectedPeriodId" (ionChange)="onScopeChanged()">
+              <ion-select-option [value]="''">No specific period</ion-select-option>
+              <ion-select-option *ngFor="let period of dashboard?.periods" [value]="period.id">
+                {{ period.label }}
+                <span *ngIf="period.source === 'academic_periods'"> · period</span>
+                <span *ngIf="period.source === 'academic_terms'"> · term</span>
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Class</ion-label>
+            <ion-select [(ngModel)]="selectedClassId" (ionChange)="onScopeChanged()">
+              <ion-select-option *ngFor="let classRow of dashboard?.classes" [value]="classRow.id">
+                {{ classRow.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>2. Grade-sheet ordering and late reminders</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>
+          Use this section to order grade sheets from teachers, track received sheets, and remind only
+          the teachers who are late.
+        </p>
+
+        <ion-text color="danger" *ngIf="gradeSheetError"><p>{{ gradeSheetError }}</p></ion-text>
+        <ion-text color="success" *ngIf="gradeSheetSuccess"><p>{{ gradeSheetSuccess }}</p></ion-text>
+
+        <div class="native-form-grid grade-sheet-grid">
+          <label class="field-stack" for="grade-sheet-order-date">
+            <span>Order date</span>
+            <input id="grade-sheet-order-date" class="native-input" type="date" [(ngModel)]="gradeSheetOrderDate" />
+          </label>
+
+          <label class="field-stack" for="grade-sheet-due-date">
+            <span>Due date</span>
+            <input id="grade-sheet-due-date" class="native-input" type="date" [(ngModel)]="gradeSheetDueDate" />
+          </label>
+        </div>
+
+        <label class="field-stack field-stack-spaced" for="grade-sheet-notes">
+          <span>Notes for teachers</span>
+          <textarea id="grade-sheet-notes" class="native-textarea" [(ngModel)]="gradeSheetNotes" rows="3"></textarea>
+        </label>
+
+        <ion-buttons class="actions-row actions-row-spaced">
+          <ion-button fill="outline" (click)="saveGradeSheetCampaign()" [disabled]="gradeSheetBusy">
+            <ion-spinner slot="start" *ngIf="gradeSheetBusy"></ion-spinner>
+            Save campaign
+          </ion-button>
+          <ion-button (click)="sendGradeSheetOrders()" [disabled]="gradeSheetBusy || !gradeSheetDashboard?.campaign?.id">
+            <ion-spinner slot="start" *ngIf="gradeSheetBusy"></ion-spinner>
+            Send grade sheets to teachers
+          </ion-button>
+          <ion-button color="tertiary" fill="outline" (click)="remindPendingTeachers()" [disabled]="gradeSheetBusy || !gradeSheetDashboard?.campaign?.id">
+            <ion-spinner slot="start" *ngIf="gradeSheetBusy"></ion-spinner>
+            Remind pending teachers
+          </ion-button>
+          <ion-button color="warning" fill="outline" (click)="remindLateTeachers()" [disabled]="gradeSheetBusy || !gradeSheetDashboard?.campaign?.id || !lateRecipients.length">
+            <ion-spinner slot="start" *ngIf="gradeSheetBusy"></ion-spinner>
+            Remind late teachers ({{ lateRecipients.length }})
+          </ion-button>
+        </ion-buttons>
+
+        <div *ngIf="gradeSheetDashboard?.campaign as campaign">
+          <p class="badge-row">
+            <strong>{{ campaign.class_name || 'Class' }}</strong>
+            <ion-badge color="primary">Due {{ campaign.due_date | date: 'mediumDate' }}</ion-badge>
+            <ion-badge color="secondary">{{ gradeSheetRecipients.length }} teacher(s)</ion-badge>
+            <ion-badge color="success">{{ receivedRecipientsCount }} received</ion-badge>
+            <ion-badge [color]="lateRecipients.length ? 'warning' : 'success'">{{ lateRecipients.length }} late</ion-badge>
+            <ion-badge color="medium">{{ teachersWithoutEmailCount }} without email</ion-badge>
+          </p>
+
+          <ion-note color="warning" *ngIf="lateRecipients.length">
+            Late reminders are available because the due date has passed and some teachers are still missing.
+          </ion-note>
+        </div>
+
+        <ion-list lines="full" *ngIf="gradeSheetRecipients.length; else noGradeSheetRecipients">
+          <ion-item *ngFor="let recipient of gradeSheetRecipients; trackBy: trackByTeacher">
+            <ion-label>
+              <h3>
+                {{ recipient.teacher_name || 'Teacher' }}
+                <ion-badge color="warning" *ngIf="isLateRecipient(recipient)" class="badge-inline-offset">Late</ion-badge>
+              </h3>
+              <p>{{ recipient.teacher_email || 'No email available' }}</p>
+              <p>
+                Status: {{ recipient.status }}
+                <span *ngIf="recipient.ordered_at"> · Ordered {{ recipient.ordered_at | date: 'short' }}</span>
+                <span *ngIf="recipient.reminded_at"> · Last reminder {{ recipient.reminded_at | date: 'short' }}</span>
+                <span *ngIf="recipient.received_at"> · Received {{ recipient.received_at | date: 'short' }}</span>
+              </p>
+              <p *ngIf="recipient.received_notes">{{ recipient.received_notes }}</p>
+            </ion-label>
+            <ion-button
+              slot="end"
+              size="small"
+              fill="outline"
+              color="success"
+              (click)="markReceived(recipient)"
+              [disabled]="gradeSheetBusy || recipient.status === 'received' || recipient.status === 'completed'"
+            >
+              Mark received / set date
+            </ion-button>
+          </ion-item>
+        </ion-list>
+
+        <ng-template #noGradeSheetRecipients>
+          <p class="muted">
+            No teacher recipients are linked yet for this class/period. First confirm the class-subject links, then add teacher assignments for the subjects that should receive grade-sheet requests.
+          </p>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="readiness">
+      <ion-card-header>
+        <ion-card-title>3. Class readiness</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="badge-row">
+          <strong>{{ readiness.className }}</strong>
+          <ion-badge color="primary">{{ readiness.studentsCount }} students</ion-badge>
+          <ion-badge color="secondary">{{ readiness.subjectsCount }} subjects</ion-badge>
+          <ion-badge [color]="readiness.hasAllTeacherAssignments ? 'success' : 'warning'">
+            {{ readiness.missingTeacherSubjectsCount }} subject(s) without teacher
+          </ion-badge>
+          <ion-badge [color]="readiness.unlinkedStudentsCount ? 'warning' : 'success'">
+            {{ readiness.unlinkedStudentsCount }} students without linked parent
+          </ion-badge>
+        </p>
+
+        <ion-note color="warning" *ngIf="!readiness.hasAllTeacherAssignments">
+          Strict generation is blocked until every class-subject link has at least one teacher assignment. Prototype generation is still available, and draft timetable slots can still exist without a teacher attached yet.
+        </ion-note>
+
+        <ion-list lines="none">
+          <ion-item *ngFor="let subject of readiness.subjectCoverage">
+            <ion-label>
+              <h3>{{ subject.subjectName }}</h3>
+              <p>Coefficient: {{ subject.coefficient ?? '—' }}</p>
+            </ion-label>
+            <ion-note slot="end" [color]="subject.teacherCount ? 'success' : 'danger'">
+              {{ subject.teacherCount ? subject.teacherCount + ' teacher assignment(s)' : 'Class-subject link only' }}
+            </ion-note>
+          </ion-item>
+        </ion-list>
+
+        <ion-buttons class="actions-row">
+          <ion-button fill="outline" (click)="openClassPeriod()" [disabled]="!selectedClassId">Review readiness</ion-button>
+          <ion-button (click)="generateDraftRun('strict')" [disabled]="busy || !canGenerateStrict">
+            <ion-spinner slot="start" *ngIf="busy"></ion-spinner>
+            Generate draft run
+          </ion-button>
+          <ion-button color="tertiary" fill="outline" (click)="generateDraftRun('prototype')" [disabled]="busy || !canGeneratePrototype">
+            <ion-spinner slot="start" *ngIf="busy"></ion-spinner>
+            Generate prototype run
+          </ion-button>
+        </ion-buttons>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>4. Existing runs</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list *ngIf="runs.length; else emptyRuns">
+          <ion-item *ngFor="let run of runs" button detail="true" (click)="openRun(run)">
+            <ion-label>
+              <h3>
+                {{ run.run_name }}
+                <ion-badge color="tertiary" *ngIf="isPrototypeRun(run)">Prototype</ion-badge>
+              </h3>
+              <p>Status: {{ run.status }} · Created: {{ run.created_at | date: 'medium' }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="run.status === 'published' ? 'success' : run.status === 'finalized' ? 'warning' : 'medium'">
+              {{ run.status }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+        <ng-template #emptyRuns>
+          <p class="muted">No report-card run exists yet for the selected academic year.</p>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading report-card workflow…</p>
+    </div>
+  </ng-template>
+</ion-content>

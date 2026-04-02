@@ -1,0 +1,278 @@
+:host {
+  --page-max-width: 980px;
+  --card-radius: 20px;
+  --soft-shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+  --border-soft: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+ion-content.detail-content {
+  --background: #f6f8fb;
+}
+
+.page-shell {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 20px 14px 40px;
+}
+
+.page-header {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 18px;
+  padding: 8px 4px 2px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.page-header .subtitle {
+  margin: 0;
+  color: #475467;
+  font-size: 0.98rem;
+}
+
+.page-header .subtitle strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+.section-card {
+  margin: 0;
+  border-radius: var(--card-radius);
+  border: var(--border-soft);
+  box-shadow: var(--soft-shadow);
+  background: #fff;
+  overflow: hidden;
+}
+
+.section-card ion-card-header {
+  padding-bottom: 8px;
+}
+
+.section-card ion-card-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.section-card ion-card-subtitle {
+  color: #667085;
+  font-size: 0.92rem;
+  margin-top: 4px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.form-grid.two-col {
+  grid-template-columns: 1fr;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field-label {
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #111827;
+  margin-left: 2px;
+}
+
+.form-item {
+  --background: #fff;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-radius: 14px;
+  --border-style: solid;
+  --border-width: 1px;
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  --min-height: 56px;
+  margin: 0;
+}
+
+.form-item.textarea {
+  --min-height: 110px;
+  align-items: start;
+}
+
+ion-input,
+ion-select,
+ion-textarea {
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  font-size: 0.98rem;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #344054;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.meta-chip.neutral {
+  background: #f2f4f7;
+}
+
+.meta-chip.success {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.meta-chip.warn {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.actions.two {
+  grid-template-columns: 1fr;
+}
+
+.actions ion-button {
+  margin: 0;
+  min-height: 46px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  --border-radius: 14px;
+}
+
+.invite-panel {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+}
+
+.invite-panel .label {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  color: #475467;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.invite-panel .code {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px dashed rgba(59, 130, 246, 0.35);
+  color: #0f172a;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.dialog-shell {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.dialog-lead {
+  margin: 2px 0 18px;
+  color: #475467;
+  font-size: 0.96rem;
+}
+
+.dialog-section {
+  display: grid;
+  gap: 14px;
+}
+
+.dialog-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.dialog-actions ion-button {
+  --border-radius: 14px;
+  min-height: 48px;
+  margin: 0;
+  font-weight: 800;
+}
+
+.helper-text {
+  margin: 4px 2px 0;
+  color: #667085;
+  font-size: 0.87rem;
+}
+
+.empty-state {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 22px;
+  border-radius: 20px;
+  background: #fff;
+  border: var(--border-soft);
+  box-shadow: var(--soft-shadow);
+  text-align: center;
+}
+
+.empty-state h2 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #667085;
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    padding: 26px 20px 54px;
+  }
+
+  .form-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actions.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dialog-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

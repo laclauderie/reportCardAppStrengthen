@@ -1,0 +1,145 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/establishment-admin/report-cards"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Finalize and publish</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="report-card-page">
+  <div class="page-shell" *ngIf="!loading; else loadingState">
+    <ion-card *ngIf="details?.run; else errorState">
+      <ion-card-header>
+        <ion-card-title>{{ details?.run?.run_name }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>
+          Status:
+          <ion-badge [color]="details?.run?.status === 'published' ? 'success' : details?.run?.status === 'finalized' ? 'warning' : 'medium'">
+            {{ details?.run?.status }}
+          </ion-badge>
+        </p>
+
+        <ion-text color="danger" *ngIf="error"><p>{{ error }}</p></ion-text>
+        <ion-text color="success" *ngIf="success"><p>{{ success }}</p></ion-text>
+
+        <ion-list>
+          <ion-item>
+            <ion-label>Admin-only draft report cards</ion-label>
+            <ion-badge slot="end" color="primary">{{ details?.cardsCount ?? 0 }}</ion-badge>
+          </ion-item>
+          <ion-item>
+            <ion-label>Subject rows</ion-label>
+            <ion-badge slot="end" color="secondary">{{ details?.subjectRowsCount ?? 0 }}</ion-badge>
+          </ion-item>
+          <ion-item>
+            <ion-label>Published report cards</ion-label>
+            <ion-badge slot="end" color="success">{{ details?.publishedCount ?? 0 }}</ion-badge>
+          </ion-item>
+          <ion-item>
+            <ion-label>Subject rows with computed averages</ion-label>
+            <ion-badge slot="end" color="tertiary">{{ details?.scoredSubjectRowsCount ?? 0 }}</ion-badge>
+          </ion-item>
+          <ion-item>
+            <ion-label>Subject rows ranked</ion-label>
+            <ion-badge slot="end" color="tertiary">{{ details?.rankedSubjectRowsCount ?? 0 }}</ion-badge>
+          </ion-item>
+          <ion-item>
+            <ion-label>Report cards with class average</ion-label>
+            <ion-badge slot="end" color="primary">{{ details?.cardsWithAverageCount ?? 0 }}</ion-badge>
+          </ion-item>
+          <ion-item>
+            <ion-label>Report cards ranked in class</ion-label>
+            <ion-badge slot="end" color="primary">{{ details?.cardsRankedCount ?? 0 }}</ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <ion-item>
+          <ion-label position="stacked">Missing score policy during aggregation</ion-label>
+          <ion-select [(ngModel)]="missingScorePolicy">
+            <ion-select-option value="skip">Skip missing scores</ion-select-option>
+            <ion-select-option value="zero">Treat missing scores as zero</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Include unpublished assessments</ion-label>
+          <ion-toggle [(ngModel)]="includeUnpublishedAssessments"></ion-toggle>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Notify students</ion-label>
+          <ion-toggle [(ngModel)]="notifyStudents"></ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-label>Notify parents</ion-label>
+          <ion-toggle [(ngModel)]="notifyParents"></ion-toggle>
+        </ion-item>
+
+        <div class="actions">
+          <ion-button fill="outline" (click)="openPreview()">Open student preview</ion-button>
+          <ion-button color="tertiary" fill="outline" (click)="recomputeGrades()" [disabled]="busy || !details?.cardsCount">
+            <ion-spinner slot="start" *ngIf="busy"></ion-spinner>
+            Compute grades
+          </ion-button>
+          <ion-button color="warning" (click)="finalizeRun()" [disabled]="busy || details?.run?.status === 'published'">
+            <ion-spinner slot="start" *ngIf="busy"></ion-spinner>
+            Finalize
+          </ion-button>
+          <ion-button color="success" (click)="publishRun()" [disabled]="busy || !details?.cardsCount">
+            <ion-spinner slot="start" *ngIf="busy"></ion-spinner>
+            Publish
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="details?.run">
+      <ion-card-header>
+        <ion-card-title>Report-card email delivery</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>
+          After publication, the platform can send report-card emails to students and parents through the backend queue. Before publication, drafts stay visible only inside the establishment-admin workspace.
+          Use the actions below to queue or process delivery without affecting already working publication logic.
+        </p>
+
+        <ion-text color="danger" *ngIf="deliveryError"><p>{{ deliveryError }}</p></ion-text>
+        <ion-text color="success" *ngIf="deliverySuccess"><p>{{ deliverySuccess }}</p></ion-text>
+
+        <p class="badge-row">
+          <ion-badge color="medium">Total: {{ emailQueue.total }}</ion-badge>
+          <ion-badge color="primary">Queued: {{ emailQueue.queued }}</ion-badge>
+          <ion-badge color="warning">Processing: {{ emailQueue.processing }}</ion-badge>
+          <ion-badge color="success">Sent: {{ emailQueue.sent }}</ion-badge>
+          <ion-badge color="danger">Failed: {{ emailQueue.failed }}</ion-badge>
+          <ion-badge color="dark">Dead letter: {{ emailQueue.dead_letter }}</ion-badge>
+        </p>
+
+        <div class="actions">
+          <ion-button color="primary" (click)="sendQueuedReportCards()" [disabled]="queueBusy || !details?.cardsCount">
+            <ion-spinner slot="start" *ngIf="queueBusy"></ion-spinner>
+            Send to students and parents
+          </ion-button>
+          <ion-button color="tertiary" fill="outline" (click)="processPendingEmails()" [disabled]="queueBusy || !emailQueue.total">
+            <ion-spinner slot="start" *ngIf="queueBusy"></ion-spinner>
+            Process pending emails
+          </ion-button>
+          <ion-button fill="outline" (click)="refreshQueueSummary()" [disabled]="queueBusy">Refresh delivery summary</ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-template #errorState>
+      <ion-text color="danger"><p>{{ error }}</p></ion-text>
+    </ng-template>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading report-card run…</p>
+    </div>
+  </ng-template>
+</ion-content>

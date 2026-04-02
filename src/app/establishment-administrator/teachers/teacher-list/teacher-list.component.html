@@ -1,0 +1,140 @@
+<ion-header>
+  <ion-toolbar>
+    
+    <!-- LEFT: Back button -->
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <!-- TITLE -->
+    <ion-title>Teachers</ion-title>
+
+    <!-- RIGHT: Actions -->
+    <ion-buttons slot="end">
+      
+      <ion-button fill="clear" (click)="loadData()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+
+      <ion-button fill="solid" (click)="goToImport()">
+        <ion-icon name="cloud-upload-outline" slot="start"></ion-icon>
+        Import
+      </ion-button>
+
+    </ion-buttons>
+
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Teacher management</ion-card-title>
+      <ion-card-subtitle>
+        Create one teacher here or use import for bulk creation. Employee number is generated automatically.
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-button (click)="toggleCreateForm()">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        {{ showCreateForm ? 'Close form' : 'Create teacher' }}
+      </ion-button>
+
+      <div *ngIf="showCreateForm" class="form-grid">
+        <ion-item>
+          <ion-label position="stacked">Full name *</ion-label>
+          <ion-input [(ngModel)]="form.full_name" placeholder="Teacher full name"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Email</ion-label>
+          <ion-input [(ngModel)]="form.email" type="email" placeholder="teacher@school.com"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Phone</ion-label>
+          <ion-input [(ngModel)]="form.phone" placeholder="+237..."></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">WhatsApp</ion-label>
+          <ion-input [(ngModel)]="form.whatsapp_number" placeholder="+237..."></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Specialization</ion-label>
+          <ion-input [(ngModel)]="form.specialization" placeholder="Mathematics"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="checkbox-item">
+          <ion-checkbox [(ngModel)]="sendInviteNow"></ion-checkbox>
+          <ion-label>Send invite now by email</ion-label>
+        </ion-item>
+
+        <ion-note color="medium">
+          When invite is enabled, the teacher must have a valid email address.
+        </ion-note>
+        <ion-note color="primary" *ngIf="sendInviteNow">
+          Automatic retry is active for teacher invite emails. If the provider quota is temporarily blocked, the email is queued and the scheduler will retry it automatically when the next sending window opens.
+        </ion-note>
+        <ion-note color="medium" *ngIf="inviteAssessment && sendInviteNow">
+          {{ inviteAssessment.availabilityMessage }}
+          <span *ngIf="inviteAssessment.nextPossibleSendAt"> Next likely window: {{ inviteAssessment.nextPossibleSendAt }}.</span>
+        </ion-note>
+
+        <div class="actions-row">
+          <ion-button [disabled]="isSubmitting" (click)="submitCreate()">
+            <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+            {{ isSubmitting ? 'Saving...' : 'Save teacher' }}
+          </ion-button>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-searchbar [(ngModel)]="query" placeholder="Search by name, email, phone, employee number"></ion-searchbar>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="isLoading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+    <ion-text color="medium">Loading teachers...</ion-text>
+  </div>
+
+  <ion-list *ngIf="!isLoading && filteredTeachers.length > 0">
+    <ion-item *ngFor="let teacher of filteredTeachers">
+      <ion-label>
+        <h2>{{ teacher.full_name }}</h2>
+        <p>{{ teacher.email || 'No email' }}</p>
+        <p>
+          {{ teacher.employee_number || 'No employee number' }}
+          <span *ngIf="teacher.specialization">• {{ teacher.specialization }}</span>
+        </p>
+        <p>
+          <ion-badge color="primary">{{ teacher.status }}</ion-badge>
+          <ion-badge *ngIf="inviteFor(teacher.id)?.used_at" color="success">invite claimed</ion-badge>
+          <ion-badge *ngIf="inviteFor(teacher.id) && !inviteFor(teacher.id)?.used_at" color="warning">invite pending</ion-badge>
+          <ion-badge *ngIf="!inviteFor(teacher.id)" color="medium">no invite</ion-badge>
+        </p>
+      </ion-label>
+
+      <ion-button fill="clear" (click)="resendInvite(teacher)" [disabled]="!teacher.email">
+        <ion-icon name="mail-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+
+      <ion-button fill="clear" (click)="openDetail(teacher)">
+        <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <ion-card *ngIf="!isLoading && filteredTeachers.length === 0">
+    <ion-card-content>
+      No teachers found for this establishment.
+    </ion-card-content>
+  </ion-card>
+</ion-content>

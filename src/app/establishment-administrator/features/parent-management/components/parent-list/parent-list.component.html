@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Parents</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openOnboardingGuide()">Onboarding guide</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+            
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header><ion-card-title>Parent directory</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <p>Parents are normally created from student onboarding and then linked automatically to their child records.</p>
+          <ion-item>
+        <ion-label position="stacked">Search</ion-label>
+        <ion-input [(ngModel)]="query" (ionInput)="applyFilter()" placeholder="Search parent, child or matricule"></ion-input>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="loading" *ngIf="isLoading"><ion-spinner></ion-spinner></div>
+
+  <ion-list *ngIf="!isLoading">
+    <ion-item button detail="true" *ngFor="let row of filteredRows" (click)="openDetail(row)">
+      <ion-label>
+        <h2>{{ row.full_name }}</h2>
+        <p>{{ row.email || row.whatsapp_number || row.phone || 'No direct contact' }}</p>
+        <p>{{ row.child_references.join(' | ') || 'No linked children yet' }}</p>
+      </ion-label>
+      <ion-note slot="end">{{ row.child_count }} child(ren)</ion-note>
+    </ion-item>
+  </ion-list>
+</ion-content>

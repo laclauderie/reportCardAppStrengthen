@@ -1,0 +1,2 @@
+.loading { display: grid; place-items: center; padding: 40px 0; }
+.grid.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }

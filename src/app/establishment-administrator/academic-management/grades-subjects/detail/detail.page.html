@@ -1,0 +1,107 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to grades and subjects list">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Grade Level Subjects</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()" aria-label="Refresh details">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="ion-padding">
+    <div *ngIf="loading" class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+      <p>Loading details...</p>
+    </div>
+
+    <ion-card *ngIf="!loading && errorMessage">
+      <ion-card-content>
+        <ion-note color="danger">{{ errorMessage }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-container *ngIf="!loading && row as detail">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ detail.gradeLevel.name }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-badge [color]="coverageColor()">{{ coverageLabel() }}</ion-badge>
+          <ion-note class="ion-display-block ion-margin-top">
+            {{ detail.gradeLevel.education_subsystem }} • {{ detail.gradeLevel.study_level }}
+            <span *ngIf="detail.gradeLevel.code">• {{ detail.gradeLevel.code }}</span>
+          </ion-note>
+          <ion-note class="ion-display-block ion-margin-top">
+            {{ detail.assignedCount }} assigned subject(s) • {{ detail.availableCount }} still available for this grade level.
+          </ion-note>
+          <div class="ion-margin-top">
+            <ion-button color="primary" (click)="openAssignmentWorkspace()">
+              <ion-icon slot="start" name="create-outline"></ion-icon>
+              Open assignment workspace
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Assigned subjects</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list *ngIf="detail.assignedSubjects.length; else noAssigned">
+            <ion-item *ngFor="let subject of detail.assignedSubjects">
+              <ion-label>
+                <h3>{{ subject.name }}</h3>
+                <p>
+                  <span *ngIf="subject.code">{{ subject.code }} • </span>
+                  {{ subject.subject_group || 'General' }} • Coef {{ subject.coefficient }} • /{{ subject.max_score }}
+                </p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+          <ng-template #noAssigned>
+            <ion-note color="warning">No subject has been assigned yet.</ion-note>
+          </ng-template>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Available matching subjects</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list *ngIf="detail.availableSubjects.length; else noAvailable">
+            <ion-item *ngFor="let subject of detail.availableSubjects">
+              <ion-label>
+                <h3>{{ subject.name }}</h3>
+                <p>
+                  <span *ngIf="subject.code">{{ subject.code }} • </span>
+                  {{ subject.subject_group || 'General' }} • Coef {{ subject.coefficient }} • /{{ subject.max_score }}
+                </p>
+              </ion-label>
+              <ion-badge color="medium">Available</ion-badge>
+            </ion-item>
+          </ion-list>
+          <ng-template #noAvailable>
+            <ion-note color="success">No extra matching subject remains to assign.</ion-note>
+          </ng-template>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card>
+        <ion-card-content>
+          <ion-note>
+            This detail page is intentionally lightweight. It preserves your current working assignment flow by forwarding edits to the existing grade-level subject assignment page.
+          </ion-note>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </div>
+</ion-content>

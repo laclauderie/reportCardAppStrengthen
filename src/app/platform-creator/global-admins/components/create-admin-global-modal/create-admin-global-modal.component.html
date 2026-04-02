@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Invite Global Admin</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">Close</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-item>
+    <ion-label position="stacked">Global Admin email</ion-label>
+    <ion-input [(ngModel)]="email" type="email" placeholder="global-admin@example.com"></ion-input>
+  </ion-item>
+
+  <ion-item class="ion-margin-top">
+    <ion-label position="stacked">Associated establishments</ion-label>
+    <ion-select [(ngModel)]="selectedEstablishmentIds" multiple="true" interface="popover" placeholder="Select one or more establishments">
+      <ion-select-option *ngFor="let est of establishments" [value]="est.id">
+        {{ est.name }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-list *ngIf="selectedEstablishmentIds.length" class="ion-margin-top">
+    <ion-item *ngFor="let est of establishments">
+      <ion-label *ngIf="selectedEstablishmentIds.includes(est.id)">{{ est.name }}</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-button expand="block" class="ion-margin-top" [disabled]="saving" (click)="save()">
+    <ion-spinner *ngIf="saving" slot="start"></ion-spinner>
+    Send invite
+  </ion-button>
+</ion-content>

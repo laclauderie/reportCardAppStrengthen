@@ -1,0 +1,45 @@
+.page{
+  padding: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.header{
+  text-align: center;
+  margin: 18px 0 16px;
+}
+.badge{
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: rgba(0,0,0,0.08);
+}
+.badge ion-icon{ font-size: 28px; }
+.panel{
+  border-radius: 16px;
+  overflow: hidden;
+}
+.input-item{
+  --border-radius: 12px;
+  margin-bottom: 12px;
+}
+.hint{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size: 12px;
+  opacity: 0.8;
+  margin: 8px 0 14px;
+}
+.hint span{
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.06);
+}
+.primary{
+  margin-top: 4px;
+}
+.footer-space{ height: 24px; }

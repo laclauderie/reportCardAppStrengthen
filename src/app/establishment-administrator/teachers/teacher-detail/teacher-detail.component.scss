@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.teacher-profile-form {
+  ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+  }
+
+  ion-input {
+    width: 100%;
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+    --background: transparent;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-start;
+  }
+}

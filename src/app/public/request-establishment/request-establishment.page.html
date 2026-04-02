@@ -1,0 +1,138 @@
+<ion-header class="request-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/public/landing"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Request establishment account</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="request-page">
+  <div class="hero-section">
+    <div class="hero-badge">Cameroon school onboarding</div>
+    <h1>Bring your establishment onto the platform</h1>
+    <p>
+      Submit your request in a few steps. The platform creator will review it and
+      contact you after approval.
+    </p>
+  </div>
+
+  <div class="page-shell">
+    <ion-card class="intro-card">
+      <ion-card-content>
+        <div class="intro-grid">
+          <div class="intro-item">
+            <ion-icon name="school-outline"></ion-icon>
+            <div>
+              <h3>For schools and institutions</h3>
+              <p>Request an establishment account for your school, college, or educational center.</p>
+            </div>
+          </div>
+
+          <div class="intro-item">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <div>
+              <h3>Reviewed by the platform creator</h3>
+              <p>Every request is reviewed before access is granted for better governance and security.</p>
+            </div>
+          </div>
+
+          <div class="intro-item">
+            <ion-icon name="mail-open-outline"></ion-icon>
+            <div>
+              <h3>Email notification workflow</h3>
+              <p>Once your request is submitted, the platform creator is notified for follow-up.</p>
+            </div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="form-card">
+      <ion-card-header>
+        <div class="card-kicker">Application form</div>
+        <ion-card-title>Establishment request</ion-card-title>
+        <ion-card-subtitle>
+          Complete the information below using your official contact details.
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="request-form">
+          <div class="field-grid">
+            <ion-item class="custom-item" lines="none">
+              <ion-label position="stacked">Full name</ion-label>
+              <ion-input
+                formControlName="requester_name"
+                placeholder="Enter your full name"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item class="custom-item" lines="none">
+              <ion-label position="stacked">Email address</ion-label>
+              <ion-input
+                type="email"
+                formControlName="requester_email"
+                placeholder="Enter your email"
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <ion-item class="custom-item" lines="none">
+            <ion-label position="stacked">Establishment name</ion-label>
+            <ion-input
+              formControlName="establishment_name"
+              placeholder="Enter the establishment name"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item class="custom-item" lines="none">
+            <ion-label position="stacked">Education system</ion-label>
+            <ion-select
+              formControlName="education_system"
+              interface="popover"
+              placeholder="Choose education system"
+            >
+              <ion-select-option value="CM-EN">
+                Cameroon Anglophone System
+              </ion-select-option>
+
+              <ion-select-option value="CM-FR">
+                Cameroon Francophone System
+              </ion-select-option>
+
+              <ion-select-option value="CM-BI">
+                Cameroon Bilingual System
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <div class="helper-panel">
+            <ion-icon name="information-circle-outline"></ion-icon>
+            <div>
+              <strong>Before you submit</strong>
+              <p>
+                Make sure the contact email is valid. Approval and future administrative
+                communication depend on this information.
+              </p>
+            </div>
+          </div>
+
+          <ion-button
+            expand="block"
+            type="submit"
+            class="submit-btn"
+            [disabled]="form.invalid || submitting"
+          >
+            <ion-spinner
+              *ngIf="submitting"
+              name="crescent"
+              slot="start"
+            ></ion-spinner>
+            Submit request
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

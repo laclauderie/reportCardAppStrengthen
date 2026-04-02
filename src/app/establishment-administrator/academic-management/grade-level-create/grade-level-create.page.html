@@ -1,0 +1,286 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to grade levels">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Create Grade Level</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grade-level-create-page">
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-header>
+        <div class="hero-row">
+          <div>
+            <ion-card-title>Smart Grade Level Creation</ion-card-title>
+            <ion-card-subtitle>
+              Single or bulk creation now follows the same smart setup context: academic year, education system, and study level.
+            </ion-card-subtitle>
+          </div>
+          <ion-badge color="primary">Cameroon-ready</ion-badge>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="hero-meta">
+          <div class="meta-pill">
+            <ion-icon name="school-outline"></ion-icon>
+            <span>Education system drives study level</span>
+          </div>
+          <div class="meta-pill">
+            <ion-icon name="layers-outline"></ion-icon>
+            <span>Study level drives suggested grade names</span>
+          </div>
+          <div class="meta-pill">
+            <ion-icon name="eye-outline"></ion-icon>
+            <span>Live preview before save</span>
+          </div>
+          <div class="meta-pill">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span>Confirmation + undo protection</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="undo-summary-card" *ngIf="hasUndoBatch()">
+      <ion-card-header>
+        <ion-card-title>Undo is available</ion-card-title>
+        <ion-card-subtitle>
+          Your last {{ undoModeLabel() }} creation can still be removed.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="undo-summary-row">
+          <div>
+            <strong>{{ undoRowCount() }} created row(s)</strong>
+            <p>
+              The full undo section is shown below. Use the button here to jump directly to it.
+            </p>
+          </div>
+          <ion-button color="warning" fill="outline" (click)="scrollToUndoCard()">
+            Locate undo section
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Setup Context</ion-card-title>
+        <ion-card-subtitle>
+          Use the same smart setup logic as the academic setup flow. Changing academic year, education system, or study level updates the grade ladder preview dynamically.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="form-grid">
+          <ion-item lines="inset">
+            <ion-label position="stacked">Academic year</ion-label>
+            <ion-select [(ngModel)]="setup.academic_year_id" (ionChange)="onAcademicYearChange()">
+              <ion-select-option *ngFor="let year of academicYears" [value]="year.id">
+                {{ year.name }}
+              </ion-select-option>
+            </ion-select>
+            <ion-note slot="helper">Used as smart context and remembered on this device for the next visit.</ion-note>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Education system</ion-label>
+            <ion-select [(ngModel)]="setup.education_subsystem" (ionChange)="onEducationSystemChange()">
+              <ion-select-option value="Francophone">Francophone</ion-select-option>
+              <ion-select-option value="Anglophone">Anglophone</ion-select-option>
+              <ion-select-option value="Bilingual">Bilingual</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Study level</ion-label>
+            <ion-select [(ngModel)]="setup.study_level" (ionChange)="onStudyLevelChange()">
+              <ion-select-option *ngFor="let option of studyLevelOptions()" [value]="option.value">
+                {{ option.label }}
+              </ion-select-option>
+            </ion-select>
+            <ion-note slot="helper">{{ currentStudyLevelHint() }}</ion-note>
+          </ion-item>
+
+          <div class="context-card full-span" *ngIf="selectedAcademicYear() as year; else noYearCard">
+            <ion-icon name="information-circle-outline"></ion-icon>
+            <div>
+              <strong>{{ year.name }}</strong>
+              <p>{{ previewContextText() }}</p>
+            </div>
+          </div>
+          <ng-template #noYearCard>
+            <div class="warning-box full-span">
+              <ion-icon name="alert-circle-outline" color="warning"></ion-icon>
+              <div>
+                <strong>No academic year available.</strong>
+                <p>Create an academic year first, then come back here to use the smart setup context.</p>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-segment [value]="mode()" (ionChange)="onModeChange($event)" class="detail-segment">
+      <ion-segment-button value="single">
+        <ion-label>Single</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="bulk">
+        <ion-label>Bulk</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ng-container *ngIf="!loading(); else loadingState">
+      <ng-container *ngIf="mode() === 'single'">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Single Grade Level</ion-card-title>
+            <ion-card-subtitle>
+              Choose a recommended grade label from the current smart context, then adjust the name only if needed.
+            </ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="form-grid">
+              <ion-item lines="inset">
+                <ion-label position="stacked">Recommended level</ion-label>
+                <ion-select [ngModel]="selectedTemplateIndex()" (ngModelChange)="onTemplateIndexChange($event)">
+                  <ion-select-option *ngFor="let row of previewRows(); let i = index" [value]="i">
+                    {{ row.name }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Name</ion-label>
+                <ion-input [(ngModel)]="singleDraft.name" placeholder="Example: Form 1 / CE1 / Class 5"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Code</ion-label>
+                <ion-input [(ngModel)]="singleDraft.code" placeholder="Auto-suggested code"></ion-input>
+              </ion-item>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Preview</ion-card-title>
+            <ion-card-subtitle>{{ previewContextText() }}</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="preview-card" *ngIf="singlePreviewRow() as row">
+              <div>
+                <strong>{{ row.name }}</strong>
+                <p>
+                  {{ row.code }} • {{ setup.education_subsystem }} • {{ currentStudyLevelLabel() }}
+                </p>
+              </div>
+              <ion-chip [color]="row.existsAlready ? 'warning' : 'success'">
+                {{ row.existsAlready ? 'Already exists' : 'Ready to create' }}
+              </ion-chip>
+            </div>
+            <ion-note color="medium">
+              Cycle stage and sort order are generated automatically from the shared smart academic setup rules.
+            </ion-note>
+          </ion-card-content>
+        </ion-card>
+      </ng-container>
+
+      <ng-container *ngIf="mode() === 'bulk'">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Bulk Preview</ion-card-title>
+            <ion-card-subtitle>
+              The suggested ladder below will be created in one operation. Existing rows are kept and skipped.
+            </ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="context-strip">
+              <ion-icon name="list-outline"></ion-icon>
+              <span>{{ existingWarningText() }}</span>
+            </div>
+
+            <ion-list lines="full">
+              <ion-item *ngFor="let row of previewRows(); trackBy: trackByPreviewName">
+                <ion-label>
+                  <h3>{{ row.name }}</h3>
+                  <p>{{ row.code }} • {{ setup.education_subsystem }} • {{ currentStudyLevelLabel() }}</p>
+                </ion-label>
+                <ion-chip [color]="row.existsAlready ? 'warning' : 'primary'">
+                  {{ row.existsAlready ? 'Skip' : 'Create' }}
+                </ion-chip>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingState>
+      <ion-card>
+        <ion-card-content class="loading-state">
+          <ion-spinner></ion-spinner>
+          <p>Loading grade level smart context...</p>
+        </ion-card-content>
+      </ion-card>
+    </ng-template>
+
+    <ion-card id="grade-level-undo-card" class="undo-card" *ngIf="hasUndoBatch()">
+      <ion-card-header>
+        <ion-card-title>Last creation ready to undo</ion-card-title>
+        <ion-card-subtitle>
+          {{ undoModeLabel() === 'single' ? 'Single creation' : 'Bulk creation' }} • {{ undoRowCount() }} row(s)
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="undo-list">
+          <div class="undo-item" *ngFor="let row of undoPreviewRows()">
+            <strong>{{ row.name }}</strong>
+            <span>{{ row.code || 'No code' }}</span>
+          </div>
+          <ion-note *ngIf="undoHasMoreThanPreview()">and {{ undoExtraCount() }} more…</ion-note>
+        </div>
+
+        <div class="undo-actions">
+          <ion-button color="warning" [disabled]="rollingBack() || saving()" (click)="confirmUndo()">
+            {{ rollingBack() ? 'Rolling back...' : 'Undo / remove last creation' }}
+          </ion-button>
+          <ion-button fill="outline" color="medium" [disabled]="rollingBack()" (click)="dismissUndoCard()">
+            Dismiss
+          </ion-button>
+        </div>
+
+        <ion-note color="medium">
+          Undo removes the created rows when deletion is allowed. Otherwise it falls back to deactivation.
+        </ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="undo-shortcut" *ngIf="hasUndoBatch()">
+      <div>
+        <strong>Undo available</strong>
+        <p>{{ undoRowCount() }} row(s) can still be rolled back.</p>
+      </div>
+      <ion-button fill="outline" color="warning" (click)="scrollToUndoCard()">Open undo</ion-button>
+    </div>
+
+    <div class="action-bar" *ngIf="mode() === 'single'">
+      <ion-button expand="block" [disabled]="singleCreateDisabled()" (click)="createSingle()">
+        <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+        {{ saving() ? 'Creating...' : 'Create grade level' }}
+      </ion-button>
+    </div>
+
+    <div class="action-bar" *ngIf="mode() === 'bulk'">
+      <ion-button expand="block" [disabled]="bulkCreateDisabled()" (click)="createBulk()">
+        <ion-icon name="layers-outline" slot="start"></ion-icon>
+        {{ saving() ? 'Creating...' : 'Create suggested ladder' }}
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

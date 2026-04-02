@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.menu-summary {
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(241, 245, 249, 0.98));
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.eyebrow,
+.group-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ion-color-medium);
+}
+
+.menu-summary h2 {
+  margin: 0.25rem 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.menu-summary p,
+ion-item p {
+  margin: 0;
+  color: var(--ion-color-medium);
+  line-height: 1.35;
+}
+
+.menu-group {
+  margin-top: 0.75rem;
+}
+
+.menu-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.menu-item-title {
+  font-weight: 700;
+}
+
+.active-item {
+  --background: rgba(56, 128, 255, 0.1);
+  --color: var(--ion-color-primary);
+  border-radius: 14px;
+}
+
+.menu-bottom {
+  margin-top: 1rem;
+  padding: 0 1rem 1rem;
+}

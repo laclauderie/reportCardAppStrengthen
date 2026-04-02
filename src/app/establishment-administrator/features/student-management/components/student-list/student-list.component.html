@@ -1,0 +1,82 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Students</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openImport()">Add / Import</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Student registry</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="stats">
+        <div><strong>{{ rows.length }}</strong><span>Total</span></div>
+        <div><strong>{{ enrolledCount }}</strong><span>Enrolled this year</span></div>
+        <div><strong>{{ pendingEnrollmentCount }}</strong><span>New / pending</span></div>
+        <div><strong>{{ formerStudentCount }}</strong><span>Former / returning</span></div>
+      </div>
+
+      <div class="intro-copy">
+        <strong>New year = new enrollment, not new student.</strong>
+        <p>Use this registry to find existing students, review history, and re-enroll former students without recreating profiles or changing matricules.</p>
+      </div>
+
+      <ion-item>
+        <ion-label position="stacked">Search</ion-label>
+        <ion-input
+          [(ngModel)]="query"
+          (ionInput)="applyFilter()"
+          placeholder="Search by name, email, matricule, class, year or status"
+        ></ion-input>
+      </ion-item>
+
+      <div class="segment-slider registry-slider">
+        <ion-segment
+          [(ngModel)]="statusFilter"
+          (ionChange)="applyFilter()"
+          class="filter-segment mobile-scroll-segment registry-segment"
+          scrollable="true"
+        >
+          <ion-segment-button value="all"><ion-label>All</ion-label></ion-segment-button>
+          <ion-segment-button value="enrolled_this_year"><ion-label>Enrolled</ion-label></ion-segment-button>
+          <ion-segment-button value="not_enrolled_this_year"><ion-label>Pending</ion-label></ion-segment-button>
+          <ion-segment-button value="former_student"><ion-label>Former</ion-label></ion-segment-button>
+          <ion-segment-button value="returning_candidate"><ion-label>Returning</ion-label></ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <p class="results-copy">{{ filteredRows.length }} result(s) in {{ currentFilterLabel.toLowerCase() }}.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="loading" *ngIf="isLoading"><ion-spinner></ion-spinner></div>
+
+  <div class="empty-state" *ngIf="!isLoading && !filteredRows.length">
+    <strong>No students found</strong>
+    <p>Try another filter or search term. Existing students remain reusable for future academic-year enrollments.</p>
+  </div>
+
+  <ion-list *ngIf="!isLoading && filteredRows.length">
+    <ion-item button detail="true" *ngFor="let row of filteredRows" (click)="openDetail(row)">
+      <ion-label>
+        <div class="item-heading">
+          <h2>{{ row.full_name }}</h2>
+          <ion-badge [color]="statusColor(row)">{{ row.registry_status_label }}</ion-badge>
+        </div>
+        <p><strong>Matricule:</strong> {{ row.matricule || 'Auto-generated after save' }}</p>
+        <p>{{ registryHint(row) }}</p>
+        <p>Parents linked: {{ row.parent_count }}</p>
+      </ion-label>
+      <ion-note slot="end">{{ ctaLabel(row) }}</ion-note>
+    </ion-item>
+  </ion-list>
+</ion-content>

@@ -1,0 +1,17 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/establishment-admin/parents"></ion-back-button></ion-buttons>
+    <ion-title>Parent import policy</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header><ion-card-title>Parents come from student onboarding</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <p>Use student add/import to capture father and mother data in the same workflow.</p>
+      <p>Parents are created or reused automatically, then linked through <code>parent_student_links</code>.</p>
+      <ion-button routerLink="/establishment-admin/students/import">Go to student onboarding</ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

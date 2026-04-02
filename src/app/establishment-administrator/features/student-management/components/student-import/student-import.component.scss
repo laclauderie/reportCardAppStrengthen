@@ -1,0 +1,49 @@
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+.grid.two {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.actions.start {
+  justify-content: flex-start;
+}
+
+.stats {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.preview-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.preview-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inner-card {
+  margin-top: 16px;
+}
+
+.invite-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

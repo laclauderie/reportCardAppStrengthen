@@ -1,0 +1,22 @@
+.stats-row {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.state-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+}

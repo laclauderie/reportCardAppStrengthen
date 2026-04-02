@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Establishments</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="reload()" [disabled]="loading">Refresh</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-spinner *ngIf="loading" class="page-spinner"></ion-spinner>
+
+  <ion-text color="danger" *ngIf="errorMsg">
+    <p>{{ errorMsg }}</p>
+  </ion-text>
+
+  <ion-card *ngFor="let r of rows">
+    <ion-card-header>
+      <ion-card-title>{{ r.name }}</ion-card-title>
+      <ion-card-subtitle>{{ r.id }}</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label>Education system</ion-label>
+        <ion-note slot="end">{{ r.education_system }}</ion-note>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label>Status</ion-label>
+        <ion-note slot="end">{{ isSuspended(r) ? 'suspended' : 'active' }}</ion-note>
+      </ion-item>
+
+      <div class="actions">
+        <ion-button
+          [color]="isSuspended(r) ? 'success' : 'danger'"
+          (click)="toggle(r)"
+          [disabled]="togglingId === r.id"
+        >
+          <ion-spinner *ngIf="togglingId === r.id" slot="start"></ion-spinner>
+          {{ isSuspended(r) ? 'Unsuspend' : 'Suspend' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-text *ngIf="!loading && rows.length === 0" color="medium">
+    <p>No establishments found.</p>
+  </ion-text>
+</ion-content>

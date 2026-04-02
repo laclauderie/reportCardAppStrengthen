@@ -1,0 +1,149 @@
+:host {
+  display: block;
+}
+
+.reissue-content {
+  --background: var(--ion-color-light, #f6f7fb);
+  --padding-bottom: 32px;
+}
+
+.shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.hero-card,
+.details-card {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+  margin-bottom: 16px;
+}
+
+.hero-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.hero-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+  color: var(--ion-color-primary);
+  font-size: 24px;
+}
+
+.hero-row h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.hero-row p {
+  margin: 0;
+  color: var(--ion-color-medium);
+  line-height: 1.45;
+}
+
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.detail-row.block {
+  align-items: start;
+}
+
+.label {
+  font-weight: 700;
+  color: var(--ion-color-medium);
+}
+
+.value {
+  color: var(--ion-color-dark);
+  word-break: break-word;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-warning-rgb), 0.12);
+}
+
+.option {
+  border: 1px solid rgba(16, 24, 40, 0.08);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.option.selected {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.4);
+  background: rgba(var(--ion-color-primary-rgb), 0.06);
+}
+
+.option-hint {
+  margin-left: 34px;
+  margin-top: 4px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 0 4px;
+  margin-top: 8px;
+  background: linear-gradient(to top, var(--ion-color-light, #f6f7fb) 72%, rgba(246, 247, 251, 0));
+}
+
+@media (max-width: 640px) {
+  .shell {
+    padding: 12px;
+  }
+
+  .detail-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .action-bar {
+    flex-direction: column-reverse;
+    padding-bottom: 8px;
+  }
+
+  .action-bar ion-button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,104 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Reissue invite</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="cancel()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="reissue-content">
+  <div class="shell">
+    <ion-card class="hero-card">
+      <ion-card-content>
+        <div class="hero-row">
+          <div class="hero-icon">
+            <ion-icon name="mail-open-outline"></ion-icon>
+          </div>
+          <div>
+            <h2>Send a fresh invitation</h2>
+            <p>
+              A new code will be generated and sent by email. The current invite details are shown below.
+            </p>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="details-card">
+      <ion-card-content>
+        <div class="detail-grid">
+          <div class="detail-row">
+            <div class="label">Recipient</div>
+            <div class="value">{{ recipientEmail || '—' }}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="label">Role</div>
+            <div class="value">{{ roleLabel || '—' }}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="label">Current code</div>
+            <div class="value mono">{{ inviteCode || '—' }}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="label">Current expiry</div>
+            <div class="value">{{ currentExpiry }}</div>
+          </div>
+
+          <div class="detail-row block">
+            <div class="label">Scoped establishments</div>
+            <div class="value">
+              <div class="chips" *ngIf="scopedNames.length; else noScopes">
+                <ion-chip *ngFor="let name of scopedNames">
+                  <ion-icon name="school-outline"></ion-icon>
+                  <ion-label>{{ name }}</ion-label>
+                </ion-chip>
+              </div>
+              <ng-template #noScopes>
+                <div class="empty-note">No scoped establishment assigned.</div>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="details-card">
+      <ion-card-header>
+        <ion-card-title>Invite validity</ion-card-title>
+        <ion-card-subtitle>Select the new expiration window.</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-radio-group [(ngModel)]="expiryHours">
+          <div class="option" [class.selected]="expiryHours === 168">
+            <ion-radio [value]="168" justify="start" labelPlacement="end">7 days</ion-radio>
+            <div class="option-hint">Quick follow-up</div>
+          </div>
+
+          <div class="option" [class.selected]="expiryHours === 336">
+            <ion-radio [value]="336" justify="start" labelPlacement="end">14 days</ion-radio>
+            <div class="option-hint">Recommended</div>
+          </div>
+
+          <div class="option" [class.selected]="expiryHours === 720">
+            <ion-radio [value]="720" justify="start" labelPlacement="end">30 days</ion-radio>
+            <div class="option-hint">More flexible</div>
+          </div>
+        </ion-radio-group>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="action-bar">
+      <ion-button fill="clear" color="medium" (click)="cancel()">Cancel</ion-button>
+      <ion-button color="primary" (click)="confirm()" [disabled]="!recipientEmail">
+        Reissue invite
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

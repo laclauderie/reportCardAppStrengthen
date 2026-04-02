@@ -1,0 +1,41 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/platform-creator/dashboard"></ion-back-button></ion-buttons>
+    <ion-title>Recovery</ion-title>
+    <ion-buttons slot="end"><ion-button fill="clear" (click)="reload()" [disabled]="loading">Refresh</ion-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Reset Global Admin access</ion-card-title>
+      <ion-card-subtitle>Break-glass: remove AdministratorGlobal membership + scopes for a user.</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">Global Admin user_id (uuid)</ion-label>
+        <ion-input [(ngModel)]="resetUserId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></ion-input>
+      </ion-item>
+      <ion-button expand="block" color="danger" (click)="resetAccess()" [disabled]="resetting">
+        {{ resetting ? 'Resetting…' : 'Reset access' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list>
+    <ion-list-header>Recent invites (reissue if needed)</ion-list-header>
+    <ion-item *ngFor="let inv of rows">
+      <ion-label>
+        <div><strong>{{ inv.email }}</strong> • {{ inv.role }}</div>
+        <div>code: <strong>{{ inv.code }}</strong></div>
+        <div>expires: {{ inv.expires_at | date:'medium' }}</div>
+        <div *ngIf="inv.revoked_at" class="muted">revoked: {{ inv.revoked_at | date:'medium' }}</div>
+      </ion-label>
+
+      <ion-button slot="end" fill="outline" (click)="reissue(inv)" [disabled]="reissuingId === inv.id || !!inv.revoked_at">
+        {{ reissuingId === inv.id ? 'Reissuing…' : 'Reissue' }}
+      </ion-button>
+    </ion-item>
+  </ion-list>
+</ion-content>

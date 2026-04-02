@@ -1,0 +1,30 @@
+:root {
+  --page-padding: 16px;
+  --card-radius: 16px;
+  --card-shadow: 0 6px 20px rgba(0,0,0,0.05);
+}
+
+.page-padding {
+  padding: var(--page-padding);
+}
+
+.form-card,
+.app-card {
+  background: var(--ion-background-color, #fff);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 16px;
+  opacity: 0.7;
+}
+
+.section-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}

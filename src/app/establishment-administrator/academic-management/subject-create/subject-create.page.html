@@ -1,0 +1,312 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Create Subject</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="subject-create-page">
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-header>
+        <div class="hero-row">
+          <div>
+            <ion-card-title>Smart Subject Creation</ion-card-title>
+            <ion-card-subtitle>
+              Create one subject or many at once with a school-friendly workflow.
+            </ion-card-subtitle>
+          </div>
+
+          <ion-badge color="primary">Academic setup</ion-badge>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="hero-meta">
+          <div class="meta-pill">
+            <ion-icon name="book-outline"></ion-icon>
+            <span>Single or bulk creation</span>
+          </div>
+
+          <div class="meta-pill">
+            <ion-icon name="pricetag-outline"></ion-icon>
+            <span>Duplicate-aware preview</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <ion-note color="primary">
+          Shared context: {{ form.education_subsystem }} • {{ form.study_level }}. Changing subsystem or study level here will be reused in other academic setup screens.
+        </ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-segment [value]="mode()" (ionChange)="onModeChange($event)" class="detail-segment">
+      <ion-segment-button value="single">
+        <ion-label>Single</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="bulk">
+        <ion-label>Bulk</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ng-container *ngIf="mode() === 'single'">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Subject Details</ion-card-title>
+          <ion-card-subtitle>
+            Create one academic subject with key structure fields.
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content class="form-grid">
+          <ion-item lines="inset" class="full-span">
+            <ion-label position="stacked">Name</ion-label>
+            <ion-input [(ngModel)]="form.name" placeholder="Example: Mathematics"></ion-input>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Code</ion-label>
+            <ion-input [(ngModel)]="form.code" placeholder="MATH"></ion-input>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Education System</ion-label>
+            <ion-select [(ngModel)]="form.education_subsystem" (ionChange)="onSingleSubsystemChange()">
+              <ion-select-option *ngFor="let item of subsystemOptions" [value]="item">
+                {{ item }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Study Level</ion-label>
+            <ion-select [(ngModel)]="form.study_level" (ionChange)="onSingleStudyLevelChange()">
+              <ion-select-option *ngFor="let item of availableStudyLevelOptions()" [value]="item.value">
+                {{ item.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-note color="medium" class="full-span">
+            {{ singleStudyLevelHint() }}
+          </ion-note>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Subject Group</ion-label>
+            <ion-input [(ngModel)]="form.subject_group" placeholder="Sciences / Languages / Arts"></ion-input>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Coefficient</ion-label>
+            <ion-input type="number" [(ngModel)]="form.coefficient"></ion-input>
+          </ion-item>
+
+          <ion-item lines="inset">
+            <ion-label position="stacked">Max Score</ion-label>
+            <ion-input type="number" [(ngModel)]="form.max_score"></ion-input>
+          </ion-item>
+
+          <div class="checkbox-card">
+            <ion-checkbox [(ngModel)]="form.is_optional"></ion-checkbox>
+            <div>
+              <strong>Optional Subject</strong>
+              <p>Enable this if the subject is not compulsory.</p>
+            </div>
+          </div>
+
+          <div class="checkbox-card">
+            <ion-checkbox [(ngModel)]="form.is_active"></ion-checkbox>
+            <div>
+              <strong>Active</strong>
+              <p>Keep this enabled to make the subject immediately available.</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card *ngIf="!singleValid()">
+        <ion-card-content>
+          <div class="warning-box">
+            <ion-icon name="alert-circle-outline" color="warning"></ion-icon>
+            <div>
+              <strong>Name is required.</strong>
+              <p>Please enter a valid subject name before saving.</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+
+    <ng-container *ngIf="mode() === 'bulk'">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Bulk Creation Workspace</ion-card-title>
+          <ion-card-subtitle>
+            Choose the education system and study level first. Recommended subjects and preview will adapt automatically.
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="preset-row">
+            <ion-button fill="outline" size="small" (click)="applyPreset('languages')">
+              Languages
+            </ion-button>
+
+            <ion-button fill="outline" size="small" (click)="applyPreset('sciences')">
+              Sciences
+            </ion-button>
+
+            <ion-button fill="outline" size="small" (click)="applyPreset('arts')">
+              Arts
+            </ion-button>
+
+            <ion-button fill="clear" size="small" (click)="resetBulkInputFromParameters()">
+              <ion-icon slot="start" name="refresh-outline"></ion-icon>
+              Regenerate from parameters
+            </ion-button>
+          </div>
+
+          <div class="form-grid">
+            <ion-item lines="inset">
+              <ion-label position="stacked">Education System</ion-label>
+              <ion-select [(ngModel)]="bulkDefaults.education_subsystem" (ionChange)="onBulkSubsystemChange()">
+                <ion-select-option *ngFor="let item of subsystemOptions" [value]="item">
+                  {{ item }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item lines="inset">
+              <ion-label position="stacked">Study Level</ion-label>
+              <ion-select [(ngModel)]="bulkDefaults.study_level" (ionChange)="onBulkStudyLevelChange()">
+                <ion-select-option *ngFor="let item of bulkStudyLevelOptions()" [value]="item.value">
+                  {{ item.label }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-note color="medium" class="full-span">
+              {{ bulkStudyLevelHint() }}
+            </ion-note>
+
+            <ion-item lines="inset">
+              <ion-label position="stacked">Default Subject Group</ion-label>
+              <ion-input [(ngModel)]="bulkDefaults.subject_group" (ionInput)="onBulkDefaultsChange()"></ion-input>
+            </ion-item>
+
+            <ion-item lines="inset">
+              <ion-label position="stacked">Default Coefficient</ion-label>
+              <ion-input type="number" [(ngModel)]="bulkDefaults.coefficient" (ionInput)="onBulkDefaultsChange()"></ion-input>
+            </ion-item>
+
+            <ion-item lines="inset">
+              <ion-label position="stacked">Default Max Score</ion-label>
+              <ion-input type="number" [(ngModel)]="bulkDefaults.max_score" (ionInput)="onBulkDefaultsChange()"></ion-input>
+            </ion-item>
+
+            <div class="checkbox-card full-span">
+              <ion-checkbox [(ngModel)]="bulkDefaults.is_optional" (ionChange)="onBulkDefaultsChange()"></ion-checkbox>
+              <div>
+                <strong>Default Optional Flag</strong>
+                <p>Applied to rows that do not explicitly define optional status.</p>
+              </div>
+            </div>
+
+            <ion-note color="primary" class="full-span">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              {{ previewAdvice() }}
+            </ion-note>
+
+            <ion-item lines="none" class="full-span">
+              <ion-label position="stacked">Bulk Input</ion-label>
+              <ion-textarea
+                rows="10"
+                [(ngModel)]="bulkText"
+                (ionInput)="onBulkTextChange()"
+                placeholder="Simple:
+Mathematics
+Physics
+Chemistry
+
+Advanced:
+Mathematics | MATH | Francophone | Secondary | Sciences | 5 | 20 | false
+Physics | PHYS | Francophone | Secondary | Sciences | 4 | 20 | false"
+              ></ion-textarea>
+            </ion-item>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card *ngIf="bulkHasRows()">
+        <ion-card-header>
+          <ion-card-title>Preview</ion-card-title>
+          <ion-card-subtitle>Review rows before creating them.</ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-list>
+            <ion-item *ngFor="let row of bulkRows()">
+              <ion-label>
+                <h2>{{ row.name }}</h2>
+                <p>
+                  {{ row.code || 'No code' }}
+                  <span> • {{ row.education_subsystem }}</span>
+                  <span> • {{ row.study_level }}</span>
+                  <span *ngIf="row.subject_group"> • {{ row.subject_group }}</span>
+                  <span> • Coef {{ row.coefficient }}</span>
+                  <span> • Max {{ row.max_score }}</span>
+                </p>
+                <p *ngIf="row.reason" class="invalid">{{ row.reason }}</p>
+              </ion-label>
+
+              <ion-icon
+                *ngIf="row.isValid"
+                name="checkmark-circle-outline"
+                color="success"
+              ></ion-icon>
+
+              <ion-icon
+                *ngIf="!row.isValid"
+                name="alert-circle-outline"
+                color="danger"
+              ></ion-icon>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </div>
+</ion-content>
+
+<div class="sticky-action-bar">
+  <div class="sticky-action-inner">
+    <div class="sticky-meta">
+      <strong>{{ mode() === 'single' ? 'Single create' : 'Bulk create' }}</strong>
+      <span *ngIf="mode() === 'single'">
+        {{ singleValid() ? 'Ready to create' : 'Fill required fields' }}
+      </span>
+      <span *ngIf="mode() === 'bulk'">
+        {{ bulkValidCount() }} valid row(s)
+      </span>
+    </div>
+
+    <ion-button
+      color="primary"
+      [disabled]="saving || (mode() === 'single' ? !singleValid() : bulkValidCount() === 0)"
+      (click)="save()"
+    >
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Create
+    </ion-button>
+  </div>
+</div>

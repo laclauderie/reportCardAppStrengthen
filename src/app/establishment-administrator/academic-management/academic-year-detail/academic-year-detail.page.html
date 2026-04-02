@@ -1,0 +1,133 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to academic years">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Academic Year Details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-shell" *ngIf="loading">
+    <div class="state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading academic year...</p>
+    </div>
+  </div>
+
+  <div class="page-shell" *ngIf="!loading && notFound">
+    <ion-card>
+      <ion-card-content>
+        <p>Academic year not found.</p>
+        <ion-button fill="outline" (click)="goBack()">Back to list</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="page-shell" *ngIf="!loading && academicYear as year">
+    <ion-card class="overview-card">
+      <ion-card-content>
+        <div class="overview-top">
+          <div>
+            <p class="eyebrow">Academic year overview</p>
+            <h1>{{ form.name || year.name }}</h1>
+            <p class="muted">{{ formatDate(form.start_date || year.start_date) }} - {{ formatDate(form.end_date || year.end_date) }}</p>
+          </div>
+          <div class="badge-group">
+            <ion-chip [color]="effectiveIsCurrent ? 'success' : 'warning'">
+              <ion-icon [name]="effectiveIsCurrent ? 'checkmark-circle-outline' : 'time-outline'"></ion-icon>
+              <ion-label>{{ effectiveIsCurrent ? 'Current' : 'Not current' }}</ion-label>
+            </ion-chip>
+            <ion-chip [color]="effectiveIsClosed ? 'medium' : 'primary'">
+              <ion-icon [name]="effectiveIsClosed ? 'lock-closed-outline' : 'calendar-clear-outline'"></ion-icon>
+              <ion-label>{{ effectiveIsClosed ? 'Closed' : lifecycleLabel }}</ion-label>
+            </ion-chip>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-labels">
+            <span>Timeline progress</span>
+            <strong>{{ lifecycleLabel }}</strong>
+          </div>
+          <ion-progress-bar [value]="progressValue"></ion-progress-bar>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-tile">
+            <span>Created</span>
+            <strong>{{ formatDate(year.created_at) }}</strong>
+          </div>
+          <div class="meta-tile">
+            <span>Updated</span>
+            <strong>{{ formatDate(year.updated_at) }}</strong>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Edit academic year</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label position="stacked">Name</ion-label>
+          <ion-input [(ngModel)]="form.name"></ion-input>
+        </ion-item>
+
+        <div class="date-grid">
+          <ion-item>
+            <ion-label position="stacked">Start date</ion-label>
+            <ion-input type="date" [(ngModel)]="form.start_date"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">End date</ion-label>
+            <ion-input type="date" [(ngModel)]="form.end_date"></ion-input>
+          </ion-item>
+        </div>
+
+        <ion-item lines="none" class="toggle-item current-toggle">
+          <ion-checkbox slot="start" [ngModel]="form.is_current" (ngModelChange)="onCurrentChanged($event)"></ion-checkbox>
+          <ion-label>
+            <strong>Current academic year</strong>
+            <p>This year becomes the default for report card and class workflows.</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-item lines="none" class="toggle-item closed-toggle">
+          <ion-checkbox slot="start" [ngModel]="form.is_closed" (ngModelChange)="onClosedChanged($event)"></ion-checkbox>
+          <ion-label>
+            <strong>Closed</strong>
+            <p>Closed years stay visible but are treated as archived history.</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-text color="warning" *ngIf="effectiveIsClosed">
+          <p class="helper-text">
+            Closed academic years cannot remain current. Reopen the year first if you want to set it as current.
+          </p>
+        </ion-text>
+
+        <ion-text color="medium">
+          <p class="helper-text">
+            Setting this year as current automatically removes the current flag from the previous academic year.
+          </p>
+        </ion-text>
+
+        <div class="actions">
+          <ion-button expand="block" (click)="save()" [disabled]="saving">Save changes</ion-button>
+          <ion-button expand="block" fill="outline" color="success" (click)="setCurrent()" [disabled]="!canSetCurrentFromAction">
+            Set as current
+          </ion-button>
+          <ion-button expand="block" fill="outline" color="medium" (click)="toggleClosed()">
+            {{ year.is_closed ? 'Reopen academic year' : 'Close academic year' }}
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

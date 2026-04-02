@@ -1,0 +1,77 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Children report cards</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="report-card-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadReportCards($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell">
+    <section class="hero-card">
+      <div>
+        <p class="eyebrow">Parent workspace</p>
+        <h1>Follow your children's report cards</h1>
+        <p>
+          This screen lists the report cards visible to the current parent account for linked children.
+        </p>
+      </div>
+      <ion-button fill="outline" (click)="loadReportCards()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+    </section>
+
+    <ion-card *ngIf="error" color="danger">
+      <ion-card-content>{{ error }}</ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="loading">
+      <ion-card-content>Loading child report cards…</ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!loading && !reportCards.length && !error">
+      <ion-card-content>
+        No child report card is visible yet. Check that the child is linked to this parent account and that the establishment has published one.
+      </ion-card-content>
+    </ion-card>
+
+    <div class="report-card-list" *ngIf="!loading && reportCards.length">
+      <ion-card *ngFor="let item of reportCards; trackBy: trackByReportCardId" button="true" (click)="openReportCard(item)">
+        <ion-card-header>
+          <div class="card-title-row">
+            <div>
+              <ion-card-title>{{ item.studentName }}</ion-card-title>
+              <ion-card-subtitle>{{ buildMeta(item) }}</ion-card-subtitle>
+            </div>
+            <ion-badge [color]="item.publishedAt ? 'success' : 'warning'">{{ statusLabel(item) }}</ion-badge>
+          </div>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="run-name">{{ item.runName || 'Report card' }}</p>
+          <div class="stats-grid">
+            <div>
+              <span class="label">Average</span>
+              <strong>{{ formatNumber(item.averageScore) }}</strong>
+            </div>
+            <div>
+              <span class="label">Total</span>
+              <strong>{{ formatNumber(item.totalScore) }}</strong>
+            </div>
+            <div>
+              <span class="label">Rank</span>
+              <strong>{{ formatNumber(item.rankInClass) }}</strong>
+            </div>
+            <div>
+              <span class="label">Decision</span>
+              <strong>{{ item.decision || 'Pending' }}</strong>
+            </div>
+          </div>
+          <p class="published-at">{{ formatDate(item.publishedAt) }}</p>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

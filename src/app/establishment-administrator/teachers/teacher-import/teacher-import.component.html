@@ -1,0 +1,181 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/establishment-admin/teachers"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Import teachers</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadExistingTeachers()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Reload
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Bulk teacher creation</ion-card-title>
+      <ion-card-subtitle>
+        Download the CSV template, fill it in Excel or any spreadsheet app, then upload the saved .csv file.
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content class="actions-grid">
+      <ion-button (click)="downloadTemplate()">
+        <ion-icon name="cloud-download-outline" slot="start"></ion-icon>
+        Download .csv template
+      </ion-button>
+
+      <div class="upload-field">
+        <label for="teacherCsvUpload" class="upload-label">Upload completed CSV file</label>
+
+        <input
+          id="teacherCsvUpload"
+          name="teacherCsvUpload"
+          type="file"
+          accept=".csv,text/csv"
+          aria-label="Upload completed CSV file"
+          aria-describedby="teacherCsvUploadHelp"
+          title="Upload completed CSV file"
+          (change)="onFileSelected($event)"
+        />
+
+        <ion-note id="teacherCsvUploadHelp" color="medium">
+          Supported format: .csv only.
+        </ion-note>
+      </div>
+
+      <ion-note color="medium">
+        Expected columns: full_name, email, phone, whatsapp_number, specialization, send_invite.
+      </ion-note>
+      <ion-note color="medium">
+        Employee number is generated automatically by the backend RPC.
+      </ion-note>
+      <ion-note color="medium" *ngIf="fileName">Loaded file: {{ fileName }}</ion-note>
+      <ion-note color="danger" *ngIf="fileError">{{ fileError }}</ion-note>
+    </ion-card-content>
+  </ion-card>
+
+
+  <ion-card *ngIf="inviteAssessment">
+    <ion-card-header>
+      <ion-card-title>Email availability</ion-card-title>
+      <ion-card-subtitle>
+        <ion-badge [color]="inviteAssessment.canProbablySendNow ? 'success' : 'warning'">
+          {{ inviteAssessment.canProbablySendNow ? 'Likely available now' : 'Warning before send' }}
+        </ion-badge>
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-note color="medium">{{ inviteAssessment.availabilityMessage }}</ion-note>
+      <div class="button-row">
+        <ion-badge color="light">Needs {{ inviteEmailCount }} email(s)</ion-badge>
+        <ion-badge color="light">Sent today {{ inviteAssessment.sentToday }}</ion-badge>
+        <ion-badge color="light">Estimated remaining {{ inviteAssessment.estimatedRemainingToday ?? '—' }}</ion-badge>
+        <ion-badge color="warning">Queued {{ inviteAssessment.queuedCount }}</ion-badge>
+      </div>
+      <ion-note color="warning" *ngIf="inviteAssessment.nextPossibleSendAt">
+        Sending may be possible again around {{ inviteAssessment.nextPossibleSendAt }}.
+      </ion-note>
+      <ion-note color="primary">
+        Automatic retry is active for teacher invite emails. If sending is blocked now, queued invites will be retried automatically by the scheduler when the next delivery window opens.
+      </ion-note>
+      <ion-note color="medium">
+        Teacher planning reminder: {{ planningGuide('Secondary', 'Anglophone') }}
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+
+  <div *ngIf="isLoading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ion-card *ngIf="previewRows.length > 0">
+    <ion-card-header>
+      <ion-card-title>Validation preview</ion-card-title>
+      <ion-card-subtitle>
+        <ion-badge color="success">{{ validCount }} valid</ion-badge>
+        <ion-badge color="danger">{{ invalidCount }} invalid</ion-badge>
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="table-wrap">
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Teacher</th>
+              <th>Email</th>
+              <th>Invite</th>
+              <th>Status</th>
+              <th>Errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of previewRows">
+              <td>{{ row.row_number }}</td>
+              <td>{{ row.full_name || '—' }}</td>
+              <td>{{ row.email || '—' }}</td>
+              <td>{{ row.send_invite ? 'yes' : 'no' }}</td>
+              <td>
+                <ion-badge [color]="row.is_valid ? 'success' : 'danger'">
+                  {{ row.is_valid ? 'valid' : 'invalid' }}
+                </ion-badge>
+              </td>
+              <td>{{ row.errors.join(' ') || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="button-row">
+        <ion-button [disabled]="isImporting || validCount === 0" (click)="executeImport()">
+          <ion-icon name="play-outline" slot="start"></ion-icon>
+          {{ isImporting ? 'Importing...' : 'Import valid rows' }}
+        </ion-button>
+        <ion-button fill="outline" color="medium" (click)="reset()">Reset</ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="importResult">
+    <ion-card-header>
+      <ion-card-title>Import result</ion-card-title>
+      <ion-card-subtitle>
+        <ion-badge color="success">{{ importResult.created }} created</ion-badge>
+        <ion-badge color="primary">{{ importResult.invited }} invited</ion-badge>
+        <ion-badge color="danger">{{ importResult.failed }} failed</ion-badge>
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="table-wrap">
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Teacher</th>
+              <th>Result</th>
+              <th>Invite code</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of importResult.rows">
+              <td>{{ row.row_number }}</td>
+              <td>{{ row.full_name }}</td>
+              <td>
+                <ion-badge [color]="row.success ? 'success' : 'danger'">
+                  {{ row.success ? 'created' : 'failed' }}
+                </ion-badge>
+              </td>
+              <td>{{ row.invite_code || '—' }}</td>
+              <td>{{ row.error || (row.invite_sent ? 'Invite email sent' : row.invite_id ? 'Invite email queued for automatic retry' : 'Saved without email') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

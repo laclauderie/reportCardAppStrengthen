@@ -1,0 +1,86 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/establishment-admin/report-cards"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Student preview</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="report-card-page">
+  <div class="page-shell" *ngIf="!loading; else loadingState">
+    <ion-text color="danger" *ngIf="error"><p>{{ error }}</p></ion-text>
+
+    <ion-card class="preview-card" *ngFor="let preview of previews; trackBy: trackByReportCard">
+      <ion-card-header>
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">Admin-only report card preview</div>
+            <ion-card-title>{{ preview.studentName }}</ion-card-title>
+          </div>
+          <div class="badge-stack">
+            <ion-badge color="primary">{{ preview.matricule || 'No matricule' }}</ion-badge>
+            <ion-badge color="tertiary" *ngIf="isPrototype(preview)">Prototype</ion-badge>
+            <ion-badge [color]="preview.publishedAt ? 'success' : 'medium'">
+              {{ preview.publishedAt ? 'Published' : 'Draft' }}
+            </ion-badge>
+          </div>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span>Average</span>
+            <strong>{{ formatNumber(preview.averageScore) }}</strong>
+          </div>
+          <div class="summary-box">
+            <span>Total</span>
+            <strong>{{ formatNumber(preview.totalScore) }}</strong>
+          </div>
+          <div class="summary-box">
+            <span>Class rank</span>
+            <strong>{{ formatNumber(preview.rankInClass) }}</strong>
+          </div>
+          <div class="summary-box">
+            <span>Pending subjects</span>
+            <strong>{{ countPendingSubjects(preview) }}</strong>
+          </div>
+        </div>
+
+        <p *ngIf="preview.generalComment" class="comment-box">
+          <strong>General comment:</strong> {{ preview.generalComment }}
+        </p>
+        <p *ngIf="preview.decision" class="comment-box"><strong>Decision:</strong> {{ preview.decision }}</p>
+
+        <div class="subjects-shell">
+          <div class="subjects-head">
+            <span>Subject</span>
+            <span>Coef.</span>
+            <span>Average</span>
+            <span>Rank</span>
+          </div>
+
+          <div class="subject-row" *ngFor="let subject of preview.subjects">
+            <div class="subject-main">
+              <strong>{{ subject.subjectName }}</strong>
+              <small *ngIf="subject.teacherComment">{{ subject.teacherComment }}</small>
+            </div>
+            <div>{{ formatNumber(subject.coefficient) }}</div>
+            <div>{{ formatNumber(subject.averageScore) }}</div>
+            <div>{{ formatNumber(subject.rankInSubject) }}</div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <p *ngIf="!previews.length && !error" class="muted">No student preview found for this run.</p>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading student previews…</p>
+    </div>
+  </ng-template>
+</ion-content>

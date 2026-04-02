@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Invites & onboarding</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="reload()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-item>
+    <ion-label>Role</ion-label>
+    <ion-select [(ngModel)]="roleFilter">
+      <ion-select-option value="all">All</ion-select-option>
+      <ion-select-option value="AdministratorEstablishment">AdministratorEstablishment</ion-select-option>
+      <ion-select-option value="Teacher">Teacher</ion-select-option>
+      <ion-select-option value="Student">Student</ion-select-option>
+      <ion-select-option value="Parent">Parent</ion-select-option>
+      <ion-select-option value="AdministratorGlobal">AdministratorGlobal</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Recent invites</ion-card-title>
+      <ion-card-subtitle>Visible invites are limited by your scope (RLS)</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let i of filtered">
+          <ion-label>
+            <h3>{{ i.role }} • {{ i.email || '—' }}</h3>
+            <p>{{ nameOf(i.establishment_id) }} • Code: {{ i.code }}</p>
+            <p>Expires: {{ i.expires_at ? (i.expires_at | date:'medium') : '—' }}</p>
+          </ion-label>
+
+          <ion-badge *ngIf="isUsed(i)" color="success">Used</ion-badge>
+          <ion-badge *ngIf="!isUsed(i)" color="warning">Pending</ion-badge>
+
+          <ion-button slot="end" fill="clear" (click)="resend(i)" [disabled]="isUsed(i)">
+            <ion-icon name="send-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+        <ion-item *ngIf="filtered.length === 0">
+          <ion-label>No invites found.</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-loading [isOpen]="loading" message="Loading..."></ion-loading>
+</ion-content>

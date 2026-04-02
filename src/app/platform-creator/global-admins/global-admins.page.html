@@ -1,0 +1,117 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/platform-creator/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Global Admins</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openCreateInvite()">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        Create
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="segment">
+      <ion-segment-button value="active"><ion-label>Active</ion-label></ion-segment-button>
+      <ion-segment-button value="invites"><ion-label>Invites</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="center" *ngIf="loading">
+    <ion-spinner></ion-spinner>
+    <div class="muted">Loading…</div>
+  </div>
+
+  <div *ngIf="!loading && segment === 'active'" class="ion-padding">
+    <ion-card *ngIf="activeAdmins.length === 0" class="empty">
+      <ion-card-content>
+        <strong>No active Global Admins yet.</strong>
+        <div class="muted">Create an invite to onboard your first AdministratorGlobal.</div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngFor="let a of activeAdmins" class="admin-card">
+      <ion-card-header>
+        <ion-card-title>{{ a.full_name || 'Global Admin' }}</ion-card-title>
+        <ion-card-subtitle><span class="mono">{{ a.user_id }}</span></ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="section-title">Scopes</div>
+
+        <div class="chips" *ngIf="a.scopes.length; else noScopes">
+          <ion-chip *ngFor="let s of a.scopes">
+            <ion-icon name="school-outline"></ion-icon>
+            <ion-label>{{ s.establishment_name }}</ion-label>
+          </ion-chip>
+        </div>
+
+        <ng-template #noScopes>
+          <div class="muted">No scopes found. Use “Edit scopes”.</div>
+        </ng-template>
+
+        <div class="actions">
+          <ion-button fill="outline" (click)="openEditScopes(a)">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Edit scopes
+          </ion-button>
+
+          <ion-button color="danger" fill="outline" (click)="confirmResetAccess(a)">
+            <ion-icon name="shield-outline" slot="start"></ion-icon>
+            Reset access
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div *ngIf="!loading && segment === 'invites'" class="ion-padding">
+    <ion-card *ngIf="pendingInvites.length === 0" class="empty">
+      <ion-card-content>
+        <strong>No pending invites.</strong>
+        <div class="muted">Invites created here will appear until used or revoked.</div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngFor="let i of pendingInvites" class="invite-card">
+      <ion-card-header>
+        <ion-card-title>{{ i.email }}</ion-card-title>
+        <ion-card-subtitle>
+          Code: <strong class="mono">{{ i.code }}</strong>
+          • Expires: {{ i.expires_at | date:'medium' }}
+          <span *ngIf="isExpired(i.expires_at)" class="expired">Expired</span>
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="section-title">Scopes</div>
+
+        <div class="chips" *ngIf="i.scopes.length; else noInviteScopes">
+          <ion-chip *ngFor="let s of i.scopes">
+            <ion-icon name="school-outline"></ion-icon>
+            <ion-label>{{ s.establishment_name }}</ion-label>
+          </ion-chip>
+        </div>
+
+        <ng-template #noInviteScopes>
+          <div class="muted">No scopes assigned.</div>
+        </ng-template>
+
+        <div class="actions">
+          <ion-button fill="outline" (click)="confirmReissue(i)">
+            <ion-icon name="refresh-outline" slot="start"></ion-icon>
+            Reissue
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

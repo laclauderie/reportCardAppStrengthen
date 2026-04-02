@@ -1,0 +1,226 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Establishment dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadDashboard()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-page">
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="hero-section ion-padding">
+      <ion-card class="hero-card">
+        <ion-card-content>
+          <div class="hero-main">
+            <div>
+              <div class="eyebrow">Establishment administration</div>
+              <h1>{{ establishmentName }}</h1>
+              <p>
+                {{ completionHeadline }}
+              </p>
+            </div>
+
+            <div class="hero-chips">
+              <ion-chip outline="true" color="primary">
+                <ion-icon name="business-outline"></ion-icon>
+                <ion-label>{{ establishmentSystem }}</ion-label>
+              </ion-chip>
+              <ion-chip outline="true" color="tertiary">
+                <ion-icon name="location-outline"></ion-icon>
+                <ion-label>{{ locationLabel }}</ion-label>
+              </ion-chip>
+              <ion-chip outline="true" [color]="hasDraftDocsAvailable ? 'success' : 'warning'">
+                <ion-icon name="lock-closed-outline"></ion-icon>
+                <ion-label>{{ hasDraftDocsAvailable ? 'Draft workspace open' : 'Draft workspace locked' }}</ion-label>
+              </ion-chip>
+            </div>
+
+            <div class="hero-note">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              <span>{{ adminOnlyDraftMessage }}</span>
+            </div>
+          </div>
+
+          <div class="hero-side-panel">
+            <div class="progress-ring-wrap">
+              <div class="progress-ring" [style.--progress]="setupCompletionPercent">
+                <strong>{{ setupCompletionPercent }}%</strong>
+                <span>setup complete</span>
+              </div>
+            </div>
+
+            <div class="side-metric">
+              <span class="metric-label">Current admin</span>
+              <strong>{{ adminName }}</strong>
+              <small>{{ adminEmail }}</small>
+            </div>
+
+            <div class="side-metric">
+              <span class="metric-label">Classes ready for report cards</span>
+              <strong>{{ extraSummary.classesReadyForReportCards }}</strong>
+              <small>{{ extraSummary.classesEligibleForDraftDocs }} class(es) already eligible for drafts</small>
+            </div>
+
+            <div class="hero-actions">
+              <ion-button expand="block" (click)="openRoute('/establishment-admin/report-cards')">
+                <ion-icon name="document-text-outline" slot="start"></ion-icon>
+                Report cards
+              </ion-button>
+              <ion-button expand="block" fill="outline" (click)="openRoute('/establishment-admin/timetable-setup')">
+                <ion-icon name="calendar-outline" slot="start"></ion-icon>
+                Timetable setup
+              </ion-button>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="stats-section ion-padding-horizontal ion-padding-bottom">
+      <div class="stats-grid">
+        <ion-card button class="stat-card" (click)="openRoute(card.route)" *ngFor="let card of primaryStats; trackBy: trackByTitle">
+          <ion-card-content>
+            <div class="stat-top">
+              <div class="card-icon" [attr.data-tone]="card.tone">
+                <ion-icon [name]="card.icon"></ion-icon>
+              </div>
+              <ion-badge [color]="card.tone">{{ card.badge }}</ion-badge>
+            </div>
+            <strong>{{ card.count }}</strong>
+            <span>{{ card.countLabel }}</span>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
+
+    <section class="next-actions-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Next actions</div>
+          <h2>What to do now</h2>
+          <p>Focus on the next three useful actions instead of scanning the whole platform.</p>
+        </div>
+      </div>
+
+      <div class="action-list">
+        <ion-card class="action-card" *ngFor="let step of nextActions; trackBy: trackByStep">
+          <ion-card-content>
+            <div class="action-index">{{ step.step }}</div>
+            <div class="action-copy">
+              <div class="action-top-row">
+                <h3>{{ step.title }}</h3>
+                <ion-badge [color]="step.status === 'done' ? 'success' : (step.status === 'in-progress' ? 'warning' : 'medium')">
+                  {{ step.status === 'done' ? 'Done' : (step.status === 'in-progress' ? 'In progress' : 'To do') }}
+                </ion-badge>
+              </div>
+              <p>{{ step.description }}</p>
+              <ion-button size="small" fill="outline" (click)="openRoute(step.route)">
+                {{ step.actionLabel }}
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
+
+    <section class="workspace-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Main workspaces</div>
+          <h2>Run the establishment efficiently</h2>
+          <p>The most used admin spaces are grouped here for quick navigation.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-grid--4">
+        <ion-card button (click)="openRoute(card.route)" class="dashboard-card" *ngFor="let card of actionCards; trackBy: trackByTitle">
+          <ion-card-content>
+            <div class="card-top-row">
+              <div class="card-icon" [attr.data-tone]="card.tone">
+                <ion-icon [name]="card.icon"></ion-icon>
+              </div>
+              <ion-badge [color]="card.tone">{{ card.badge }}</ion-badge>
+            </div>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+            <div class="metric-row">
+              <strong>{{ card.count }}</strong>
+              <span>{{ card.countLabel }}</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
+
+    <section class="workspace-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">People</div>
+          <h2>School community</h2>
+          <p>Manage school actors and keep access boundaries clear.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-grid--3">
+        <ion-card button (click)="openRoute(card.route)" class="dashboard-card" *ngFor="let card of peopleCards; trackBy: trackByTitle">
+          <ion-card-content>
+            <div class="card-top-row">
+              <div class="card-icon" [attr.data-tone]="card.tone">
+                <ion-icon [name]="card.icon"></ion-icon>
+              </div>
+              <ion-badge [color]="card.tone">{{ card.badge }}</ion-badge>
+            </div>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+            <div class="metric-row">
+              <strong>{{ card.count }}</strong>
+              <span>{{ card.countLabel }}</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
+
+    <section class="workspace-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Publication safety</div>
+          <h2>From draft to final access</h2>
+          <p>Keep drafts internal and give families access only to final report cards.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-grid--3">
+        <ion-card button (click)="openRoute(card.route)" class="dashboard-card" *ngFor="let card of publishingCards; trackBy: trackByTitle">
+          <ion-card-content>
+            <div class="card-top-row">
+              <div class="card-icon" [attr.data-tone]="card.tone">
+                <ion-icon [name]="card.icon"></ion-icon>
+              </div>
+              <ion-badge [color]="card.tone">{{ card.badge }}</ion-badge>
+            </div>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+            <div class="metric-row">
+              <strong>{{ card.count }}</strong>
+              <span>{{ card.countLabel }}</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
+  </ng-container>
+</ion-content>

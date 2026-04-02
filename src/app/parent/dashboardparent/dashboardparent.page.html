@@ -1,0 +1,281 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Parent dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadDashboard()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-page">
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="hero-section ion-padding">
+      <ion-card class="hero-card">
+        <ion-card-content>
+          <div class="hero-copy">
+            <div class="eyebrow">Parent workspace</div>
+            <h1>{{ userName }}</h1>
+            <p>
+              Track children, class placement, timetable visibility, and published report cards in one organized view.
+              Internal school drafts remain hidden from the parent portal.
+            </p>
+
+            <div class="hero-badges">
+              <ion-chip outline="true">
+                <ion-icon name="business-outline"></ion-icon>
+                <ion-label>{{ displayEstablishmentName() }}</ion-label>
+              </ion-chip>
+              <ion-chip color="primary" outline="true">
+                <ion-icon name="people-outline"></ion-icon>
+                <ion-label>{{ linkedChildrenLabel() }}</ion-label>
+              </ion-chip>
+              <ion-chip color="success" outline="true">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <ion-label>{{ publishedReportCardsLabel() }}</ion-label>
+              </ion-chip>
+            </div>
+          </div>
+
+          <div class="hero-side-panel">
+            <div class="quick-kpi">
+              <span class="kpi-label">Email</span>
+              <strong>{{ userEmail }}</strong>
+            </div>
+            <div class="quick-kpi">
+              <span class="kpi-label">Location</span>
+              <strong>{{ displayLocation() }}</strong>
+            </div>
+            <div class="quick-kpi">
+              <span class="kpi-label">Today</span>
+              <strong>{{ todayLessonLabel() }}</strong>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="stats-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Overview</div>
+          <h2>Family summary</h2>
+        </div>
+      </div>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeMd="6" sizeLg="3" *ngFor="let stat of stats">
+            <ion-card class="metric-card">
+              <ion-card-content>
+                <div class="metric-top-row">
+                  <div class="metric-icon-wrap">
+                    <ion-icon [name]="stat.icon"></ion-icon>
+                  </div>
+                </div>
+                <div class="metric-value">{{ stat.value }}</div>
+                <div class="metric-label">{{ stat.label }}</div>
+                <div class="metric-helper">{{ stat.helper }}</div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <section class="content-section ion-padding-horizontal ion-padding-bottom">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeLg="7">
+            <ion-card class="feature-card children-card">
+              <ion-card-header>
+                <ion-card-subtitle>Linked children</ion-card-subtitle>
+                <ion-card-title>Class and publication readiness</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="empty-state" *ngIf="!children.length">
+                  <ion-icon name="people-outline"></ion-icon>
+                  <div>
+                    <strong>No linked child yet</strong>
+                    <p>
+                      The parent dashboard becomes useful after the establishment links students to your account.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="child-list" *ngIf="children.length">
+                  <div class="child-row" *ngFor="let child of children; trackBy: trackByChild">
+                    <div>
+                      <strong>{{ child.fullName }}</strong>
+                      <span>{{ child.matricule || 'No matricule yet' }}</span>
+                    </div>
+                    <div>
+                      <strong>{{ child.className }}</strong>
+                      <span>{{ child.academicYearName }}</span>
+                    </div>
+                    <div class="child-meta">
+                      <ion-badge color="primary">{{ child.reportCardCount }} cards</ion-badge>
+                    </div>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" sizeLg="5">
+            <ion-card class="feature-card report-card-card">
+              <ion-card-header>
+                <ion-card-subtitle>Latest publications</ion-card-subtitle>
+                <ion-card-title>Recent child report cards</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="empty-state compact" *ngIf="!latestReportCards().length">
+                  <ion-icon name="document-outline"></ion-icon>
+                  <div>
+                    <strong>No published report card yet</strong>
+                    <p>Only final published report cards are visible to parents.</p>
+                  </div>
+                </div>
+
+                <div class="report-card-list" *ngIf="latestReportCards().length">
+                  <div class="report-card-row" *ngFor="let card of latestReportCards(); trackBy: trackByReportCard">
+                    <div>
+                      <strong>{{ card.studentName }}</strong>
+                      <span>{{ card.className || 'Class not set' }} • {{ card.periodLabel || 'Period not set' }}</span>
+                    </div>
+                    <div class="child-meta">
+                      <ion-badge color="success">{{ card.averageScore ?? '—' }}</ion-badge>
+                    </div>
+                  </div>
+                  <ion-button expand="block" class="cta-button" (click)="openRoute('/parent/report-cards')">
+                    <ion-icon name="eye-outline" slot="start"></ion-icon>
+                    Open child report cards
+                  </ion-button>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <section class="content-section ion-padding-horizontal ion-padding-bottom">
+      <ion-card class="feature-card timetable-card">
+        <ion-card-header>
+          <ion-card-subtitle>Visible timetable</ion-card-subtitle>
+          <ion-card-title>Today's child schedule snapshot</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="empty-state" *ngIf="!todayTimetable().length">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <div>
+              <strong>No visible lesson today</strong>
+              <p>
+                Either no timetable is published yet, or there is no lesson for the linked children today.
+              </p>
+            </div>
+          </div>
+
+          <div class="lesson-list" *ngIf="todayTimetable().length">
+            <div class="lesson-row" *ngFor="let item of todayTimetable(); trackBy: trackByTimetable">
+              <div class="lesson-time">
+                <strong>{{ item.studentName }}</strong>
+                <span>{{ item.className }}</span>
+              </div>
+              <div class="lesson-main">
+                <strong>{{ item.subjectName }}</strong>
+                <span>{{ item.teacherName }}</span>
+              </div>
+              <div class="lesson-meta">
+                <ion-badge color="primary">{{ item.dayLabel }}</ion-badge>
+                <small>{{ formatLessonTime(item) }}</small>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="actions-section ion-padding-horizontal ion-padding-bottom">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Quick actions</div>
+          <h2>Open important pages</h2>
+        </div>
+      </div>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" sizeMd="6" sizeLg="4" *ngFor="let action of actions; trackBy: trackByTitle">
+            <ion-card class="feature-card action-card" button="true" (click)="openRoute(action.route)">
+              <ion-card-content>
+                <div class="feature-card-top">
+                  <div class="feature-icon-wrap" [ngClass]="action.emphasis || 'secondary'">
+                    <ion-icon [name]="action.icon"></ion-icon>
+                  </div>
+                  <ion-icon name="arrow-forward-outline" class="forward-icon"></ion-icon>
+                </div>
+                <h3>{{ action.title }}</h3>
+                <p>{{ action.description }}</p>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <section class="details-section ion-padding-horizontal ion-padding-bottom">
+      <ion-card class="details-card">
+        <ion-card-header>
+          <ion-card-subtitle>Contact preferences and school context</ion-card-subtitle>
+          <ion-card-title>Profile and family details</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="label">Establishment</span>
+              <strong>{{ displayEstablishmentName() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Education system</span>
+              <strong>{{ displayEducationSystem() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Location</span>
+              <strong>{{ displayLocation() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Primary contact</span>
+              <strong>{{ displayPrimaryContact() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Contact preference</span>
+              <strong>{{ displayContactChannel() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Additional detail</span>
+              <strong>{{ displaySecondaryDetail() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Membership created</span>
+              <strong>{{ displayJoinDate() }}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="label">Linked children</span>
+              <strong>{{ linkedChildrenLabel() }}</strong>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+  </ng-container>
+</ion-content>

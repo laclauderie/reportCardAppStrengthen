@@ -1,0 +1,250 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to academic periods">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Create Academic Period</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-content>
+        <div>
+          <p class="eyebrow">Smart Cameroon setup</p>
+          <h1>Create one academic period or generate the full structure for the selected academic year.</h1>
+          <p class="hero-text">
+            The recommendation engine uses the Cameroon education subsystem and study level to preview the right model:
+            terms, trimesters, sequences, or semesters.
+          </p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Academic context</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label>Creation mode</ion-label>
+          <ion-select [(ngModel)]="creationMode" (ionChange)="onCreationModeChanged()" interface="popover">
+            <ion-select-option value="bulk">Bulk generate recommended periods</ion-select-option>
+            <ion-select-option value="single">Create a single academic period</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Academic year</ion-label>
+          <ion-select [(ngModel)]="form.academic_year_id" (ionChange)="onAcademicYearChanged()" interface="popover">
+            <ion-select-option *ngFor="let year of academicYears" [value]="year.id">
+              {{ year.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Education system (Cameroon)</ion-label>
+          <ion-select [(ngModel)]="context.educationSubsystem" (ionChange)="onSubsystemChanged()" interface="popover">
+            <ion-select-option *ngFor="let item of subsystemOptions" [value]="item.value">
+              {{ item.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-note color="medium" class="context-note">
+          {{ selectedSubsystemDescription }}
+        </ion-note>
+
+        <ion-item>
+          <ion-label>Study level</ion-label>
+          <ion-select [(ngModel)]="context.studyLevel" (ionChange)="onStudyLevelChanged()" interface="popover">
+            <ion-select-option *ngFor="let item of studyLevelOptions; trackBy: trackStudyLevel" [value]="item.value">
+              {{ item.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-note color="medium">
+          For the Francophone system, the study level choices are adapted to Cameroon: Maternelle, Primaire, Secondaire and Technique.
+        </ion-note>
+
+        <ion-note color="medium" *ngIf="context.educationSubsystem === 'Francophone'">
+          Selected level: <strong>{{ selectedStudyLevelLabel }}</strong>
+        </ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Recommended academic period model</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="state" *ngIf="previewLoading">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Preparing recommendations...</p>
+        </div>
+
+        <ng-container *ngIf="!previewLoading">
+          <ion-note color="medium" *ngIf="selectedAcademicYear as year">
+            Selected year: <strong>{{ year.name }}</strong>
+          </ion-note>
+
+          <ion-note color="warning" *ngIf="existingCount > 0">
+            {{ existingCount }} academic period(s) already exist for this academic year.
+            Use replacement only when you want the recommended structure to overwrite the existing one.
+          </ion-note>
+
+          <div class="pill-row" *ngIf="previewItems.length">
+            <span class="pill">Recommended type · {{ recommendedPeriodTypeLabel }}</span>
+            <span class="pill">Count · {{ previewItems.length }}</span>
+            <span class="pill">System · {{ context.educationSubsystem }}</span>
+            <span class="pill">Level · {{ selectedStudyLevelLabel }}</span>
+          </div>
+
+          <div class="empty-state" *ngIf="!previewItems.length">
+            <ion-icon name="information-circle-outline"></ion-icon>
+            <h2>No recommendation available yet</h2>
+            <p>Select an academic year, education system, and study level to preview the structure.</p>
+          </div>
+
+          <div class="suggestion-list" *ngIf="previewItems.length">
+            <ion-card *ngFor="let item of previewItems; let i = index" class="suggestion-card">
+              <ion-card-content>
+                <div class="summary-row">
+                  <div>
+                    <strong>{{ item.name }}</strong>
+                    <div class="muted">
+                      {{ typeLabel(item.periodType) }} · Order {{ item.sortOrder }} · {{ item.startDate || '-' }} → {{ item.endDate || '-' }}
+                    </div>
+                  </div>
+                  <div class="badge-group">
+                    <ion-badge color="success" *ngIf="item.isCurrent">Current</ion-badge>
+                    <ion-button fill="outline" size="small" *ngIf="creationMode === 'single'" (click)="applyPreviewItem(i)">
+                      <ion-icon slot="start" name="copy-outline"></ion-icon>
+                      Use this
+                    </ion-button>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </ng-container>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="creationMode === 'bulk'">
+      <ion-card-header>
+        <ion-card-title>Bulk generation</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-checkbox slot="start" [(ngModel)]="replaceExisting"></ion-checkbox>
+          <ion-label>Replace existing academic periods for the selected academic year</ion-label>
+        </ion-item>
+
+        <ion-note color="medium">
+          Bulk generation creates the full recommended academic period structure for the chosen academic year.
+        </ion-note>
+
+        <ion-button expand="block" [disabled]="!canSubmitBulk" (click)="generateBulk()">
+          <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+          Generate recommended structure
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="creationMode === 'single'">
+      <ion-card-header>
+        <ion-card-title>Single academic period</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-note color="medium">
+          Use a recommended period above, then adjust only what you need. This keeps the page aligned with the backend period model.
+        </ion-note>
+
+        <ion-item>
+          <ion-label position="stacked">Academic period name</ion-label>
+          <ion-input [(ngModel)]="form.name" placeholder="Enter academic period name"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Academic period type</ion-label>
+          <ion-select [(ngModel)]="form.period_type" interface="popover">
+            <ion-select-option value="term">Term</ion-select-option>
+            <ion-select-option value="trimester">Trimester</ion-select-option>
+            <ion-select-option value="sequence">Sequence</ion-select-option>
+            <ion-select-option value="semester">Semester</ion-select-option>
+            <ion-select-option value="year_total">Year Total</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Sort order</ion-label>
+          <ion-input type="number" [(ngModel)]="form.sort_order"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Start date</ion-label>
+          <ion-input type="date" [(ngModel)]="form.start_date"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">End date</ion-label>
+          <ion-input type="date" [(ngModel)]="form.end_date"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-checkbox slot="start" [(ngModel)]="form.is_current"></ion-checkbox>
+          <ion-label>Mark as current academic period</ion-label>
+        </ion-item>
+
+        <ion-button expand="block" [disabled]="!canSubmitSingle" (click)="saveSingle()">
+          <ion-icon slot="start" name="save-outline"></ion-icon>
+          Create academic period
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+    <div
+      class="confirm-dialog-backdrop"
+      *ngIf="confirmDialog.isOpen"
+      (click)="onConfirmBackdropClick($event)"
+      role="presentation"
+    >
+      <div class="confirm-dialog" role="dialog" aria-modal="true" [attr.aria-label]="confirmDialog.title">
+        <div class="confirm-dialog__accent" [class.confirm-dialog__accent--success]="confirmDialog.tone === 'success'"></div>
+        <div class="confirm-dialog__body">
+          <p class="confirm-dialog__eyebrow">Please confirm</p>
+          <h2>{{ confirmDialog.title }}</h2>
+          <p class="confirm-dialog__message">{{ confirmDialog.message }}</p>
+
+          <div class="confirm-dialog__chips" *ngIf="confirmDialog.chips.length">
+            <span class="confirm-chip" *ngFor="let chip of confirmDialog.chips">{{ chip }}</span>
+          </div>
+
+          <div class="confirm-dialog__warning" *ngIf="confirmDialog.warning">
+            {{ confirmDialog.warning }}
+          </div>
+
+          <div class="confirm-dialog__actions">
+            <ion-button fill="clear" color="medium" (click)="closeConfirmDialog(false)">
+              {{ confirmDialog.cancelText }}
+            </ion-button>
+
+            <ion-button
+              [color]="confirmDialog.tone === 'success' ? 'success' : 'primary'"
+              (click)="closeConfirmDialog(true)"
+            >
+              {{ confirmDialog.confirmText }}
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+</ion-content>

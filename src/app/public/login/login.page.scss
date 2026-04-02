@@ -1,0 +1,142 @@
+:host {
+  --rc-primary: var(--ion-color-primary);
+}
+
+.auth-bg {
+  --background: linear-gradient(180deg, rgba(13, 110, 253, 0.08), rgba(255, 255, 255, 1) 45%);
+}
+
+.auth-wrap {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.brand {
+  text-align: center;
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
+.brand-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  margin: 10px auto 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 110, 253, 0.12);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.08);
+}
+
+.brand-badge ion-icon {
+  font-size: 34px;
+  color: var(--ion-color-primary);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  margin: 8px 0 0;
+  color: var(--ion-color-medium);
+}
+
+.auth-card,
+.code-card {
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.08);
+}
+
+.input-item {
+  --padding-start: 12px;
+  --inner-padding-end: 8px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.75);
+}
+
+.input-item ion-icon[slot="start"] {
+  margin-right: 10px;
+  color: var(--ion-color-primary);
+}
+
+.icon-btn {
+  margin-top: 22px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.remember {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.primary-btn {
+  height: 50px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.secondary-btn {
+  height: 48px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.divider {
+  margin: 18px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ion-color-medium);
+  font-size: 14px;
+}
+
+.code-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.code-head ion-icon {
+  font-size: 22px;
+  color: var(--ion-color-primary);
+}
+
+.code-title {
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.code-sub {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.code-btn {
+  height: 48px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.password-toggle{
+  --padding-start: 0;
+  --padding-end: 0;
+  min-width: 44px;
+}
+.password-toggle ion-icon{
+  font-size: 20px;
+}

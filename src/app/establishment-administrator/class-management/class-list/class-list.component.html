@@ -1,0 +1,179 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Go back">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Classes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="reload()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Refresh
+      </ion-button>
+      <ion-button color="primary" (click)="goToCreate()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        New Class
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="class-list-page">
+  <div class="page-shell">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Cameroon class management</ion-card-title>
+        <ion-card-subtitle>
+          Academic-year classes with stream, section, readiness, and teacher-optional setup.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content class="filter-grid">
+        <ion-item>
+          <ion-label position="stacked">Search</ion-label>
+          <ion-input [(ngModel)]="filters.search" placeholder="Form 1, Terminale, Science, teacher..."></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Academic Year</ion-label>
+          <ion-select [(ngModel)]="filters.academic_year_id" (ionChange)="onAcademicYearChange()" interface="popover">
+            <ion-select-option value="">All</ion-select-option>
+            <ion-select-option *ngFor="let item of academicYears()" [value]="item.id">{{ item.name }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Grade Level</ion-label>
+          <ion-select [(ngModel)]="filters.grade_level_id" interface="popover">
+            <ion-select-option value="">All</ion-select-option>
+            <ion-select-option *ngFor="let item of gradeLevels()" [value]="item.id">{{ item.name }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Education System</ion-label>
+          <ion-select [(ngModel)]="filters.education_subsystem" (ionChange)="onEducationSubsystemChange()" interface="popover">
+            <ion-select-option value="">All</ion-select-option>
+            <ion-select-option value="Anglophone">Anglophone</ion-select-option>
+            <ion-select-option value="Francophone">Francophone</ion-select-option>
+            <ion-select-option value="Bilingual">Bilingual</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Study Level</ion-label>
+          <ion-select [(ngModel)]="filters.study_level" (ionChange)="onStudyLevelChange()" interface="popover">
+            <ion-select-option value="">All</ion-select-option>
+            <ion-select-option value="Nursery">Nursery</ion-select-option>
+            <ion-select-option value="Primary">Primary</ion-select-option>
+            <ion-select-option value="Secondary">Secondary</ion-select-option>
+            <ion-select-option value="Technical">Technical</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Readiness</ion-label>
+          <ion-select [(ngModel)]="filters.readiness_status" interface="popover">
+            <ion-select-option value="">All</ion-select-option>
+            <ion-select-option value="draft">Draft</ion-select-option>
+            <ion-select-option value="needs_subjects">Needs subjects</ion-select-option>
+            <ion-select-option value="needs_students">Needs students</ion-select-option>
+            <ion-select-option value="needs_teachers">Needs teachers</ion-select-option>
+            <ion-select-option value="ready">Ready</ion-select-option>
+            <ion-select-option value="locked">Locked</ion-select-option>
+            <ion-select-option value="archived">Archived</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-container *ngIf="!isLoading(); else loadingTpl">
+      <ng-container *ngIf="!errorMessage(); else errorTpl">
+        <ion-card *ngIf="!filteredClasses().length">
+          <ion-card-content class="empty-state">
+            <ion-icon name="school-outline"></ion-icon>
+            <h2>{{ filteredClasses().length === 0 && classes().length === 0 ? 'No class yet' : 'No class matches these filters' }}</h2>
+            <p>{{ classes().length === 0 ? 'Create classes first. Teachers can be assigned later.' : 'Adjust the filters or search text.' }}</p>
+            <ion-button color="primary" (click)="goToCreate()">{{ classes().length === 0 ? 'Create class' : 'Create another class' }}</ion-button>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card *ngFor="let item of filteredClasses()" class="class-card">
+          <ion-card-header>
+            <div class="title-row">
+              <div>
+                <ion-card-title>{{ item.display_name || item.name }}</ion-card-title>
+                <ion-card-subtitle>
+                  {{ item.grade_level_name || 'No grade level' }} · {{ item.academic_year_name || 'No year' }}
+                </ion-card-subtitle>
+              </div>
+              <ion-badge [color]="readinessMeta(item.readiness_status).color">{{ readinessMeta(item.readiness_status).label }}</ion-badge>
+            </div>
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="pill-row">
+              <ion-note *ngIf="item.education_subsystem">{{ item.education_subsystem }}</ion-note>
+              <ion-note *ngIf="item.study_level">{{ item.study_level }}</ion-note>
+              <ion-note *ngIf="item.stream">{{ item.stream }}</ion-note>
+              <ion-note *ngIf="item.section">Section {{ item.section }}</ion-note>
+              <ion-note *ngIf="item.status">{{ item.status }}</ion-note>
+            </div>
+
+            <div class="stats-grid">
+              <div>
+                <strong>{{ item.attached_subject_count }}</strong>
+                <span>Subjects</span>
+              </div>
+              <div>
+                <strong>{{ item.assigned_teacher_count }}</strong>
+                <span>Teachers</span>
+              </div>
+              <div>
+                <strong>{{ item.enrolled_student_count }}</strong>
+                <span>Students</span>
+              </div>
+              <div>
+                <strong>{{ item.capacity ?? '—' }}</strong>
+                <span>Capacity</span>
+              </div>
+            </div>
+
+            <div class="teacher-line">
+              <ion-icon name="people-outline"></ion-icon>
+              <span>{{ item.class_master_teacher_name || 'No class master yet' }}</span>
+            </div>
+
+            <div class="actions-row">
+              <ion-button fill="outline" size="small" [routerLink]="['/establishment-admin/classes', item.id]">
+                <ion-icon slot="start" name="eye-outline"></ion-icon>
+                Detail
+              </ion-button>
+              <ion-button fill="outline" size="small" [routerLink]="['/establishment-admin/classes', item.id, 'edit']">
+                <ion-icon slot="start" name="create-outline"></ion-icon>
+                Edit
+              </ion-button>
+              <ion-button fill="clear" color="medium" size="small" (click)="archive(item)" *ngIf="item.status !== 'archived'">
+                Archive
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingTpl>
+      <div class="state-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading classes...</p>
+      </div>
+    </ng-template>
+
+    <ng-template #errorTpl>
+      <div class="state-box error">
+        <p>{{ errorMessage() }}</p>
+        <ion-button fill="outline" (click)="reload()">Retry</ion-button>
+      </div>
+    </ng-template>
+  </div>
+</ion-content>

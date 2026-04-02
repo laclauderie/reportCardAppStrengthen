@@ -1,0 +1,115 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBackToDashboard()" aria-label="Back to dashboard">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Academic Years</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="loadAcademicYears()" aria-label="Refresh academic years">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="openCreatePage()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        New
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="loadAcademicYears($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-content>
+        <div>
+          <p class="eyebrow">Foundation setup</p>
+          <h1>Manage the academic timeline for your establishment</h1>
+          <p class="muted">
+            Academic years organize classes, terms, grade entry, and report card publishing across the whole school.
+          </p>
+        </div>
+        <div class="hero-chips">
+          <ion-chip color="primary">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <ion-label>{{ years.length }} total</ion-label>
+          </ion-chip>
+          <ion-chip color="success">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <ion-label>{{ currentYear ? '1 current' : 'No current year' }}</ion-label>
+          </ion-chip>
+          <ion-chip color="warning">
+            <ion-icon name="time-outline"></ion-icon>
+            <ion-label>{{ openYearsCount }} open</ion-label>
+          </ion-chip>
+          <ion-chip color="medium">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            <ion-label>{{ closedYearsCount }} closed</ion-label>
+          </ion-chip>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="currentYear as current" class="current-card">
+      <ion-card-header>
+        <ion-card-title>Current Academic Year</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="summary-row">
+          <div>
+            <strong>{{ current.name }}</strong>
+            <div class="muted">{{ formatRange(current) }}</div>
+          </div>
+          <ion-badge color="success">Current</ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="state" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading academic years...</p>
+    </div>
+
+    <ion-card *ngIf="!loading && errorMessage">
+      <ion-card-content>
+        <p class="error-text">{{ errorMessage }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!loading && !years.length && !errorMessage">
+      <ion-card-content class="empty-state">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <h2>No academic year yet</h2>
+        <p>Create the first academic year to start configuring periods, classes, and report cards.</p>
+        <ion-button (click)="openCreatePage()">
+          <ion-icon slot="start" name="create-outline"></ion-icon>
+          Create academic year
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list inset="true" *ngIf="!loading && years.length" class="year-list">
+      <ion-item button detail="false" *ngFor="let year of years; trackBy: trackById" (click)="openDetails(year)">
+        <ion-label>
+          <div class="item-topline">
+            <h2>{{ year.name }}</h2>
+            <ion-badge [color]="getStatusTone(year)">{{ getStatusLabel(year) }}</ion-badge>
+          </div>
+          <p>{{ formatRange(year) }}</p>
+          <p class="muted" *ngIf="year.is_current">Used by default in the report card workflow.</p>
+          <p class="muted" *ngIf="!year.is_current && !year.is_closed">Ready to be activated when needed.</p>
+          <p class="muted" *ngIf="year.is_closed">Archived academic year kept for history and reporting.</p>
+        </ion-label>
+        <ion-note slot="end">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </ion-note>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

@@ -1,0 +1,75 @@
+<ion-split-pane contentId="teacher-main">
+  <ion-menu contentId="teacher-main" menuId="teacher-menu" type="overlay">
+    <ion-header class="menu-header ion-no-border">
+      <ion-toolbar>
+        <ion-title>Teacher</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <section class="menu-hero ion-padding">
+        <div class="eyebrow">Teaching workspace</div>
+        <h2>Teacher command panel</h2>
+        <p>
+          Follow your timetable, move into grade entry faster, and keep visibility on what still depends on the establishment administrator.
+        </p>
+
+        <div class="hero-chips">
+          <ion-chip outline="true" color="primary">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <ion-label>Timetable aware</ion-label>
+          </ion-chip>
+          <ion-chip outline="true" color="success">
+            <ion-icon name="create-outline"></ion-icon>
+            <ion-label>Grade-ready flow</ion-label>
+          </ion-chip>
+        </div>
+      </section>
+
+      <ion-list lines="inset" *ngFor="let group of groups">
+        <ion-list-header>
+          <ion-label>
+            <div class="group-title">{{ group.title }}</div>
+            <p>{{ group.caption }}</p>
+          </ion-label>
+        </ion-list-header>
+
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of group.items; trackBy: trackByTitle">
+          <ion-item
+            button
+            detail="false"
+            class="menu-item"
+            [class.is-active]="isActive(item.url)"
+            (click)="navigate(item.url)">
+            <ion-icon [name]="item.icon" slot="start"></ion-icon>
+            <ion-label>
+              <div class="menu-item-row">
+                <span>{{ item.title }}</span>
+                <ion-badge *ngIf="item.badge" [color]="item.tone || 'primary'">{{ item.badge }}</ion-badge>
+              </div>
+              <p>{{ item.note }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+
+      <ion-card class="menu-tip-card ion-margin">
+        <ion-card-content>
+          <div class="eyebrow">Suggested flow</div>
+          <ol>
+            <li *ngFor="let tip of quickTips">{{ tip }}</li>
+          </ol>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-list lines="none" class="menu-bottom">
+        <ion-item button detail="false" (click)="logout()">
+          <ion-icon name="exit-outline" slot="start"></ion-icon>
+          <ion-label>Exit</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <ion-router-outlet id="teacher-main"></ion-router-outlet>
+</ion-split-pane>

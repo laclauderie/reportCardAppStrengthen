@@ -1,0 +1,36 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>Assign subject</ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <ion-item>
+      <ion-label>Class</ion-label>
+      <ion-select [(ngModel)]="selectedClass" (ionChange)="onClassChange()">
+        <ion-select-option *ngFor="let c of classes; trackBy: trackClass" [value]="c.id">
+          {{ c.display_name || c.name }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>Subject</ion-label>
+      <ion-select [(ngModel)]="selectedClassSubjectId" [disabled]="!selectedClass || loadingSubjects">
+        <ion-select-option *ngFor="let s of selectedClassSubjects; trackBy: trackSubject" [value]="s.class_subject_id">
+          {{ s.subject_name }}{{ s.subject_code ? ' (' + s.subject_code + ')' : '' }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-note color="medium" *ngIf="selectedClass && !loadingSubjects && !selectedClassSubjects.length">
+      No subject has been linked to this class yet. Create class-subject links first.
+    </ion-note>
+
+    <ion-note color="warning" *ngIf="latestValidationMessage">
+      {{ latestValidationMessage }}
+    </ion-note>
+
+    <ion-button expand="block" (click)="assign()" [disabled]="assigning || !selectedClassSubjectId">
+      {{ assigning ? 'Assigning...' : 'Assign to teacher' }}
+    </ion-button>
+  </ion-card-content>
+</ion-card>

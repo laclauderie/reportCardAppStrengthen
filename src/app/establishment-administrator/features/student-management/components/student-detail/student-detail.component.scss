@@ -1,0 +1,93 @@
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.top-grid,
+.grid.two,
+.lifecycle-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.compact p,
+.top-grid p {
+  margin: 4px 0 0;
+}
+
+.badges {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 8px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  margin: 8px 0 0;
+}
+
+.hint.secondary {
+  color: var(--ion-color-medium);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+
+.lifecycle-card,
+.callout,
+.validation-box {
+  background: rgba(127, 127, 127, 0.08);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.lifecycle-grid {
+  margin-top: 18px;
+}
+
+.lifecycle-card__top,
+.validation-box__top,
+.item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lifecycle-card p,
+.callout p,
+.validation-box p {
+  margin: 8px 0 0;
+}
+
+.callout {
+  margin-bottom: 16px;
+}
+
+.inner-card {
+  margin-top: 8px;
+}
+
+
+.invite-panel {
+  margin-top: 16px;
+  background: rgba(56, 128, 255, 0.08);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.invite-panel__content p {
+  margin: 8px 0 0;
+}
+
+.invite-code {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

@@ -1,0 +1,41 @@
+<ion-split-pane contentId="pc-main">
+  <ion-menu contentId="pc-main" menuId="pc-menu" type="overlay">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Platform Creator</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <div class="menu-summary ion-padding-start ion-padding-end ion-padding-top">
+        <h2>Creator workspace</h2>
+        <p>Approve establishments, assign Global Admin ownership, and manage platform operations.</p>
+      </div>
+
+      <ion-list lines="inset" *ngFor="let group of groups">
+        <ion-list-header>
+          <ion-label>{{ group.title }}</ion-label>
+        </ion-list-header>
+
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of group.items">
+          <ion-item button detail="false" (click)="navigate(item.url, item.disabled)" [disabled]="item.disabled">
+            <ion-icon [name]="item.icon" slot="start"></ion-icon>
+            <ion-label>
+              {{ item.title }}
+              <p *ngIf="item.disabled">Coming soon</p>
+            </ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+
+      <ion-list lines="none" class="menu-bottom">
+        <ion-item button detail="false" (click)="logout()">
+          <ion-icon name="exit-outline" slot="start"></ion-icon>
+          <ion-label>Exit</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <ion-router-outlet id="pc-main"></ion-router-outlet>
+</ion-split-pane>

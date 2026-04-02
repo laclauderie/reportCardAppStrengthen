@@ -1,0 +1,179 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBackToDashboard()" aria-label="Back to dashboard">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Academic Periods</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="loadAcademicPeriods()" aria-label="Refresh academic periods">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="openCreatePage()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        New
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="loadAcademicPeriods($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell">
+    <ion-card class="hero-card">
+      <ion-card-content>
+        <div>
+          <p class="eyebrow">Academic structure</p>
+          <h1>Manage the full academic period structure for each academic year.</h1>
+          <p class="hero-text">
+            Use smart single or bulk creation based on the Cameroon education system, study level, and selected academic year.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <ion-button (click)="openCreatePage()">
+            <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+            Smart create
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Shared setup context</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label>Academic year</ion-label>
+          <ion-select [(ngModel)]="selectedAcademicYearId" (ionChange)="onAcademicYearChange()" interface="popover">
+            <ion-select-option *ngFor="let year of academicYears" [value]="year.id">
+              {{ year.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Education system</ion-label>
+          <ion-select [(ngModel)]="selectedEducationSubsystem" (ionChange)="onEducationSubsystemChange()" interface="popover">
+            <ion-select-option value="Francophone">Francophone</ion-select-option>
+            <ion-select-option value="Anglophone">Anglophone</ion-select-option>
+            <ion-select-option value="Bilingual">Bilingual</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Study level</ion-label>
+          <ion-select [(ngModel)]="selectedStudyLevel" (ionChange)="onStudyLevelChange()" interface="popover">
+            <ion-select-option *ngFor="let option of studyLevelOptions" [value]="option.value">
+              {{ option.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-note color="medium">
+          This context is shared with other academic management screens like grade level creation.
+        </ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="stats-grid" *ngIf="!loading">
+      <ion-card>
+        <ion-card-content>
+          <strong>{{ stats.total }}</strong>
+          <p>Total periods</p>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-content>
+          <strong>{{ stats.current }}</strong>
+          <p>Current</p>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-content>
+          <strong>{{ stats.locked }}</strong>
+          <p>Locked</p>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-content>
+          <strong>{{ stats.published }}</strong>
+          <p>Published</p>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ion-card *ngIf="currentPeriod as current">
+      <ion-card-header>
+        <ion-card-title>Current academic period</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="summary-row">
+          <div>
+            <strong>{{ current.name }}</strong>
+            <div class="muted">{{ typeLabel(current.period_type) }} · {{ formatRange(current) }}</div>
+          </div>
+          <ion-badge color="success">Current</ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!loading && groupedTypes.length">
+      <ion-card-header>
+        <ion-card-title>Structure overview</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="pill-row">
+          <span class="pill" *ngFor="let item of groupedTypes">{{ item.label }} · {{ item.count }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="state" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading academic periods...</p>
+    </div>
+
+    <ion-card *ngIf="!loading && errorMessage">
+      <ion-card-content>
+        <p class="error-text">{{ errorMessage }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!loading && !periods.length && !errorMessage">
+      <ion-card-content class="empty-state">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <h2>No academic period yet</h2>
+        <p>
+          Create a single academic period or generate the full recommended structure for the selected year.
+        </p>
+        <ion-button (click)="openCreatePage()">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Create academic period
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list inset="true" *ngIf="!loading && periods.length">
+      <ion-item button detail="false" *ngFor="let period of periods; trackBy: trackById" (click)="openDetails(period)">
+        <ion-label>
+          <h2>{{ period.name }}</h2>
+          <p>{{ academicYearName(period) }} · {{ typeLabel(period.period_type) }} · {{ formatRange(period) }}</p>
+        </ion-label>
+        <ion-badge color="success" *ngIf="period.is_current">Current</ion-badge>
+        <ion-badge color="medium" *ngIf="period.is_locked">Locked</ion-badge>
+        <ion-badge color="tertiary" *ngIf="period.is_finalized">Finalized</ion-badge>
+        <ion-badge color="warning" *ngIf="period.is_published">Published</ion-badge>
+        <ion-note slot="end">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </ion-note>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

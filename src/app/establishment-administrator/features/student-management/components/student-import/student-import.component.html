@@ -1,0 +1,275 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Student onboarding</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card *ngIf="isClassScoped">
+    <ion-card-header>
+      <ion-card-title>Class context active</ion-card-title>
+      <ion-card-subtitle>{{ classScopeLabel }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-note color="primary">
+        You opened onboarding from a class. Any student created or imported here will be enrolled directly into this class and will no longer appear in its proposal list.
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Invite delivery status</ion-card-title>
+      <ion-card-subtitle>Queued email monitor for onboarding invites</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="actions start">
+        <ion-button fill="outline" size="small" (click)="refreshDeliveryStatus()" [disabled]="deliveryStatusLoading">
+          <ion-spinner slot="start" *ngIf="deliveryStatusLoading"></ion-spinner>
+          Refresh delivery status
+        </ion-button>
+      </div>
+      <ion-note color="success" *ngIf="deliveryStatus">Automatic retry is active. Time between 2 deliveries: <strong>{{ deliveryStatus.processingConfig.timeBetweenTwoDeliveriesSeconds }}</strong> seconds. Scheduler check: every <strong>{{ deliveryStatus.processingConfig.recommendedSchedulerFrequencyMinutes }}</strong> minute{{ deliveryStatus.processingConfig.recommendedSchedulerFrequencyMinutes > 1 ? 's' : '' }}.</ion-note>
+      <ion-note color="primary" *ngIf="deliveryStatus">{{ deliveryInterpretation(deliveryStatus) }}</ion-note>
+      <ion-note color="medium" *ngIf="deliveryStatus">{{ deliveryAvailabilityText() }}</ion-note>
+      <ion-note color="danger" *ngIf="deliveryStatusError">{{ deliveryStatusError }}</ion-note>
+      <div class="stats" *ngIf="deliveryStatus">
+        <ion-badge color="warning">Queued: {{ deliveryStatus.counts.queued }}</ion-badge>
+        <ion-badge color="medium">Processing: {{ deliveryStatus.counts.processing }}</ion-badge>
+        <ion-badge color="success">Sent: {{ deliveryStatus.counts.sent }}</ion-badge>
+        <ion-badge color="danger">Failed: {{ deliveryStatus.counts.failed }}</ion-badge>
+        <ion-badge color="dark">Dead-letter: {{ deliveryStatus.counts.dead_letter }}</ion-badge>
+      </div>
+      <div class="preview-list" *ngIf="deliveryStatus?.recentFailures?.length">
+        <ion-card *ngFor="let item of deliveryStatus?.recentFailures" class="preview-row">
+          <ion-card-content>
+            <div class="preview-row__header">
+              <strong>{{ item.recipientName || item.recipientEmail || ('Invite #' + item.inviteId) }}</strong>
+              <ion-badge [color]="item.status === 'dead_letter' ? 'dark' : 'danger'">{{ item.status }}</ion-badge>
+            </div>
+            <p>{{ item.deliveryKind }} · attempts {{ item.attemptCount }}/{{ item.maxAttempts }}</p>
+            <p *ngIf="item.nextAttemptAt">Next retry: {{ item.nextAttemptAt | date:'medium' }}</p>
+            <ion-note color="medium">{{ item.lastError || 'No error message recorded.' }}</ion-note>
+            <ion-note color="warning" *ngIf="isRateLimited(item.lastError)">Temporary provider throttling. Automatic retry is active for this invite, or you can send the code with WhatsApp now.</ion-note>
+            <div class="actions invite-actions">
+              <ion-button size="small" color="success" fill="outline" *ngIf="hasWhatsappOption(item)" (click)="openWhatsappLink(item)">Send via WhatsApp</ion-button>
+              <ion-button size="small" color="medium" fill="outline" *ngIf="item.inviteCode" (click)="copyInviteCode(item)">Copy code</ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-segment [(ngModel)]="mode">
+    <ion-segment-button value="single">
+      <ion-label>Single student</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="bulk">
+      <ion-label>Bulk import</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-card *ngIf="mode === 'single'">
+    <ion-card-header>
+      <ion-card-title>{{ isClassScoped ? 'Create one student for this class' : 'Create one student' }}</ion-card-title>
+      <ion-card-subtitle>
+        {{ isClassScoped
+          ? 'This flow creates the student profile and enrolls the student immediately in the current class.'
+          : 'This screen creates the student profile only. Class assignment and enrollment are handled from the class roster studio.' }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-note color="primary">
+        {{ isClassScoped
+          ? 'Class-first flow: create the student inside the class workspace so the roster stays clean and no duplicate proposal remains.'
+          : 'Smart flow: create the student once, then assign single or bulk students from the class screen when placement is confirmed.' }}
+      </ion-note>
+
+      <div class="grid two">
+        <ion-item><ion-label position="stacked">Full name</ion-label><ion-input [(ngModel)]="single.full_name"></ion-input></ion-item>
+        <ion-item><ion-label position="stacked">Email</ion-label><ion-input [(ngModel)]="single.email"></ion-input></ion-item>
+        <ion-item><ion-label position="stacked">Phone</ion-label><ion-input [(ngModel)]="single.phone"></ion-input></ion-item>
+        <ion-item><ion-label position="stacked">WhatsApp</ion-label><ion-input [(ngModel)]="single.whatsapp_number"></ion-input></ion-item>
+        <ion-item>
+          <ion-label position="stacked">Preferred contact</ion-label>
+          <ion-select [(ngModel)]="single.preferred_contact_channel">
+            <ion-select-option value="email">Email</ion-select-option>
+            <ion-select-option value="phone">Phone</ion-select-option>
+            <ion-select-option value="whatsapp">WhatsApp</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item><ion-label position="stacked">Date of birth</ion-label><ion-input type="date" [(ngModel)]="single.date_of_birth"></ion-input></ion-item>
+        <ion-item><ion-label position="stacked">Place of birth</ion-label><ion-input [(ngModel)]="single.place_of_birth"></ion-input></ion-item>
+        <ion-item *ngIf="isClassScoped"><ion-label position="stacked">Enrollment date</ion-label><ion-input type="date" [(ngModel)]="single.enrollment_date"></ion-input></ion-item>
+        <ion-item *ngIf="isClassScoped"><ion-label position="stacked">Enrollment number</ion-label><ion-input [(ngModel)]="single.enrollment_number"></ion-input></ion-item>
+      </div>
+
+      <div class="grid two">
+        <ion-card class="inner-card">
+          <ion-card-header>
+            <ion-card-title>Father</ion-card-title>
+            <ion-card-subtitle>Optional guardian entry</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item><ion-label position="stacked">Full name</ion-label><ion-input [(ngModel)]="single.father_full_name"></ion-input></ion-item>
+            <ion-item><ion-label position="stacked">Email</ion-label><ion-input [(ngModel)]="single.father_email"></ion-input></ion-item>
+            <ion-item><ion-label position="stacked">Phone</ion-label><ion-input [(ngModel)]="single.father_phone"></ion-input></ion-item>
+            <ion-item><ion-label position="stacked">WhatsApp</ion-label><ion-input [(ngModel)]="single.father_whatsapp_number"></ion-input></ion-item>
+            <ion-item lines="none">
+              <ion-checkbox slot="start" [(ngModel)]="single.father_send_invite"></ion-checkbox>
+              <ion-label>Send father registration email after save</ion-label>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="inner-card">
+          <ion-card-header>
+            <ion-card-title>Mother</ion-card-title>
+            <ion-card-subtitle>Optional guardian entry</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item><ion-label position="stacked">Full name</ion-label><ion-input [(ngModel)]="single.mother_full_name"></ion-input></ion-item>
+            <ion-item><ion-label position="stacked">Email</ion-label><ion-input [(ngModel)]="single.mother_email"></ion-input></ion-item>
+            <ion-item><ion-label position="stacked">Phone</ion-label><ion-input [(ngModel)]="single.mother_phone"></ion-input></ion-item>
+            <ion-item><ion-label position="stacked">WhatsApp</ion-label><ion-input [(ngModel)]="single.mother_whatsapp_number"></ion-input></ion-item>
+            <ion-item lines="none">
+              <ion-checkbox slot="start" [(ngModel)]="single.mother_send_invite"></ion-checkbox>
+              <ion-label>Send mother registration email after save</ion-label>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <ion-item lines="none">
+        <ion-checkbox slot="start" [(ngModel)]="single.send_student_invite"></ion-checkbox>
+        <ion-label>Send student registration email after save</ion-label>
+      </ion-item>
+
+      <ion-card class="inner-card" *ngIf="singleInviteEmails.studentEmails.length || singleInviteEmails.parentEmails.length">
+        <ion-card-header>
+          <ion-card-title>Emails that will be notified automatically</ion-card-title>
+          <ion-card-subtitle>Live preview from the current form</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <p *ngIf="singleInviteEmails.studentEmails.length"><strong>Student emails:</strong> {{ singleInviteEmails.studentEmails.join(', ') }}</p>
+          <p *ngIf="singleInviteEmails.parentEmails.length"><strong>Parent emails:</strong> {{ singleInviteEmails.parentEmails.join(', ') }}</p>
+          <ion-note color="medium">Only checked invites with valid email addresses are listed.</ion-note>
+          <ion-note color="warning" *ngIf="deliveryStatus">{{ deliveryAvailabilityText() }}</ion-note>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="actions">
+        <ion-button (click)="saveSingle()" [disabled]="isBusy">
+          <ion-spinner slot="start" *ngIf="isBusy"></ion-spinner>
+          {{ isClassScoped ? 'Save and enroll in class' : 'Save student' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="mode === 'bulk'">
+    <ion-card-header>
+      <ion-card-title>{{ isClassScoped ? 'Bulk import into this class' : 'Bulk import' }}</ion-card-title>
+      <ion-card-subtitle>
+        {{ isClassScoped
+          ? 'Choose the CSV file for this class. Imported students will be enrolled directly into the current class context.'
+          : 'Choose the converted CSV file directly, or paste CSV/TSV content manually. Enrollment columns are intentionally removed from the default template.' }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <input
+        #csvFileInput
+        type="file"
+        accept=".csv,.tsv,.txt,text/csv,text/plain"
+        hidden
+        (change)="onCsvFileSelected($event)"
+      />
+
+      <div class="actions start">
+        <ion-button fill="solid" (click)="openCsvPicker(csvFileInput)" [disabled]="isReadingFile || isBusy || isImporting">
+          <ion-spinner slot="start" *ngIf="isReadingFile"></ion-spinner>
+          Choose CSV file
+        </ion-button>
+        <ion-button fill="outline" (click)="downloadTemplate()">Download template</ion-button>
+        <ion-button fill="outline" (click)="useTemplate()">Use sample template</ion-button>
+        <ion-button fill="clear" color="medium" (click)="clearSelectedFile()" [disabled]="!csvText && !selectedFileName">
+          Clear
+        </ion-button>
+      </div>
+
+      <ion-note color="medium" *ngIf="mode === 'bulk'">For parent emails in bulk import, include father_send_invite and mother_send_invite columns with true/false values.</ion-note>
+
+      <ion-note color="medium" *ngIf="selectedFileName">
+        Loaded file: <strong>{{ selectedFileName }}</strong>
+      </ion-note>
+
+      <ion-textarea
+        autoGrow="true"
+        rows="11"
+        fill="outline"
+        [(ngModel)]="csvText"
+        placeholder="Paste CSV or TSV with columns like full_name,email,father_full_name,father_email,father_send_invite,mother_full_name,mother_email,mother_send_invite,send_student_invite"
+      ></ion-textarea>
+
+      <div class="actions">
+        <ion-button fill="outline" (click)="previewBulkImport()" [disabled]="isBusy || isReadingFile">Validate rows</ion-button>
+        <ion-button (click)="executeImport()" [disabled]="isImporting || isReadingFile || !validPreviewCount">
+          <ion-spinner slot="start" *ngIf="isImporting"></ion-spinner>
+          {{ isClassScoped ? 'Import and enroll valid rows' : 'Import valid rows' }}
+        </ion-button>
+      </div>
+
+      <div class="stats" *ngIf="previewRows.length">
+        <ion-badge color="success">Ready: {{ validPreviewCount }}</ion-badge>
+        <ion-badge color="danger">Blocked: {{ previewRows.length - validPreviewCount }}</ion-badge>
+      </div>
+
+      <ion-card class="inner-card" *ngIf="bulkInviteEmails.studentEmails.length || bulkInviteEmails.parentEmails.length">
+        <ion-card-header>
+          <ion-card-title>Emails detected automatically from valid rows</ion-card-title>
+          <ion-card-subtitle>Preview before import</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <p *ngIf="bulkInviteEmails.studentEmails.length"><strong>Student emails:</strong> {{ bulkInviteEmails.studentEmails.join(', ') }}</p>
+          <p *ngIf="bulkInviteEmails.parentEmails.length"><strong>Parent emails:</strong> {{ bulkInviteEmails.parentEmails.join(', ') }}</p>
+          <ion-note color="medium">Only valid rows are included. Duplicate email addresses are shown once.</ion-note>
+          <ion-note color="warning" *ngIf="deliveryStatus">{{ deliveryAvailabilityText() }}</ion-note>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="preview-list" *ngIf="previewRows.length">
+        <ion-card *ngFor="let row of previewRows" class="preview-row">
+          <ion-card-content>
+            <div class="preview-row__header">
+              <strong>#{{ row.draft.row_number }} · {{ row.draft.full_name || 'Unnamed student' }}</strong>
+              <ion-badge [color]="row.level === 'error' ? 'danger' : row.level === 'warning' ? 'warning' : 'success'">{{ row.level }}</ion-badge>
+            </div>
+            <p>{{ isClassScoped ? 'Enrollment step: class context will enroll this row automatically.' : 'Enrollment step: handled later from the class roster studio' }}</p>
+            <p>Parents in row: {{ row.draft.parents.length }}</p>
+            <p>Parents matched: {{ row.duplicate_parent_matches.join(', ') || 'none' }}</p>
+            <ion-note *ngFor="let message of row.messages" color="medium">• {{ message }}</ion-note>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <ion-card *ngIf="importResult">
+        <ion-card-header>
+          <ion-card-title>Import summary</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>Created students: {{ importResult.created_count }}</p>
+          <p>Enrollments created: {{ importResult.enrollment_count }}</p>
+          <p>Parent links created: {{ importResult.linked_parent_count }}</p>
+          <p>Student invites sent: {{ importResult.invite_sent_count }}</p>
+          <p>Failed rows: {{ importResult.failed_count }}</p>
+        </ion-card-content>
+      </ion-card>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

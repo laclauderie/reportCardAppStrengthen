@@ -1,0 +1,261 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/global-admin/establishments"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Establishment Details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="row as row" class="detail-content">
+
+  <!-- PAGE TITLE -->
+  <div class="page-header">
+    <h1>{{ establishmentForm.name || row.name || 'Establishment' }}</h1>
+    <p class="subtitle">
+      Education System:
+      <strong>
+        {{ establishmentForm.education_system || row.education_system || '—' }}
+      </strong>
+    </p>
+  </div>
+
+  <!-- ========================= -->
+  <!-- ESTABLISHMENT DETAILS -->
+  <!-- ========================= -->
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Establishment Details</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Name</b></ion-label>
+        <ion-input
+          [(ngModel)]="establishmentForm.name"
+          placeholder="Enter establishment name">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Education System</b></ion-label>
+        <ion-input
+          [(ngModel)]="establishmentForm.education_system"
+          placeholder="CM-EN / CM-FR / CM-BI">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Country</b></ion-label>
+        <ion-input
+          [(ngModel)]="establishmentForm.country"
+          placeholder="Enter country">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>City</b></ion-label>
+        <ion-input
+          [(ngModel)]="establishmentForm.city"
+          placeholder="Enter city">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Language</b></ion-label>
+        <ion-select
+          [(ngModel)]="establishmentForm.language_preference"
+          interface="popover"
+          placeholder="Select language preference">
+          <ion-select-option value="en">English</ion-select-option>
+          <ion-select-option value="fr">French</ion-select-option>
+          <ion-select-option value="en-fr">English / French</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>System Code</b></ion-label>
+        <ion-input
+          [(ngModel)]="establishmentForm.system_code"
+          placeholder="Optional internal code">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Logo URL</b></ion-label>
+        <ion-input
+          [(ngModel)]="establishmentForm.logo_url"
+          placeholder="Optional logo URL">
+        </ion-input>
+      </ion-item>
+
+      <div class="button-row">
+        <ion-button
+          expand="block"
+          color="primary"
+          (click)="saveEstablishmentDetails()"
+          [disabled]="savingEstablishment">
+          Save Establishment Details
+        </ion-button>
+      </div>
+
+    </ion-card-content>
+  </ion-card>
+
+
+  <!-- ========================= -->
+  <!-- REQUEST DETAILS -->
+  <!-- ========================= -->
+
+  <ion-card *ngIf="request">
+
+    <ion-card-header>
+      <ion-card-title>Request Establishment Details</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Requester Name</b></ion-label>
+        <ion-input
+          [(ngModel)]="requestForm.requester_name"
+          placeholder="Requester full name">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Requester Email</b></ion-label>
+        <ion-input
+          [(ngModel)]="requestForm.requester_email"
+          type="email"
+          placeholder="Requester email">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Status</b></ion-label>
+        <ion-select [(ngModel)]="requestForm.status">
+          <ion-select-option value="pending">Pending</ion-select-option>
+          <ion-select-option value="approved">Approved</ion-select-option>
+          <ion-select-option value="rejected">Rejected</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked"><b>Decision Note</b></ion-label>
+        <ion-textarea
+          [(ngModel)]="requestForm.decision_note"
+          placeholder="Optional note">
+        </ion-textarea>
+      </ion-item>
+
+      <div class="button-row">
+        <ion-button
+          expand="block"
+          color="primary"
+          (click)="saveRequestEstablishmentDetails()"
+          [disabled]="savingRequest">
+          Save Request Establishment Details
+        </ion-button>
+      </div>
+
+    </ion-card-content>
+  </ion-card>
+
+
+  <!-- ========================= -->
+  <!-- ADMIN MANAGEMENT -->
+  <!-- ========================= -->
+
+  <ion-card>
+
+    <ion-card-header>
+      <ion-card-title>Establishment Administrator</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+
+      <div class="button-row">
+        <ion-button
+          expand="block"
+          color="secondary"
+          (click)="adminDialogOpen = true">
+          Create Establishment Admin
+        </ion-button>
+      </div>
+
+      <div *ngIf="lastInviteCode" class="invite-code">
+        <p>Latest Invite Code</p>
+        <h2>{{ lastInviteCode }}</h2>
+      </div>
+
+    </ion-card-content>
+
+  </ion-card>
+
+
+  <!-- ========================= -->
+  <!-- CREATE ADMIN MODAL -->
+  <!-- ========================= -->
+
+  <ion-modal [isOpen]="adminDialogOpen">
+
+    <ng-template>
+
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Create Establishment Admin</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="adminDialogOpen = false">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+
+        <ion-item>
+          <ion-label position="stacked"><b>Email</b></ion-label>
+          <ion-input
+            [(ngModel)]="adminForm.email"
+            type="email"
+            placeholder="admin@example.com">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked"><b>Full Name</b></ion-label>
+          <ion-input
+            [(ngModel)]="adminForm.full_name"
+            placeholder="Administrator full name">
+          </ion-input>
+        </ion-item>
+
+        <div class="button-row">
+
+          <ion-button
+            expand="block"
+            color="primary"
+            (click)="createEstablishmentAdmin()"
+            [disabled]="creatingAdmin">
+            Create Establishment Admin
+          </ion-button>
+
+          <ion-button
+            expand="block"
+            color="success"
+            (click)="sendInviteToEstablishmentAdmin()">
+            Send Invite to Establishment Admin
+          </ion-button>
+
+        </div>
+
+      </ion-content>
+
+    </ng-template>
+
+  </ion-modal>
+
+</ion-content>

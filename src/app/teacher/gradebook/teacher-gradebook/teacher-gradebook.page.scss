@@ -1,0 +1,43 @@
+
+.teacher-gradebook-page {
+  .loading-wrap {
+    min-height: 40vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.small {
+      min-height: 120px;
+    }
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .filter-label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .empty-state,
+  .preview-note {
+    color: var(--ion-color-medium);
+    padding: 12px 0;
+  }
+
+  .preview-summary,
+  .action-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .active-item {
+    --background: rgba(var(--ion-color-primary-rgb), 0.08);
+  }
+}

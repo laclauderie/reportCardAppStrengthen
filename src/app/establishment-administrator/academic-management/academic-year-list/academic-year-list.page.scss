@@ -1,0 +1,79 @@
+.page-shell {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.hero-card ion-card-content {
+  display: grid;
+  gap: 16px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+  color: var(--ion-color-primary);
+  font-weight: 700;
+}
+
+.hero-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.summary-row,
+.item-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.empty-state ion-icon {
+  font-size: 40px;
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+.error-text {
+  color: var(--ion-color-danger);
+}
+
+.year-list ion-item {
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .hero-card ion-card-content {
+    grid-template-columns: 1.5fr 1fr;
+    align-items: center;
+  }
+}

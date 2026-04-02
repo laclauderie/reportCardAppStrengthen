@@ -1,0 +1,76 @@
+.page-shell {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.hero-card p {
+  margin: 0 0 12px;
+  color: var(--ion-color-medium);
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.setup-card {
+  height: 100%;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  background: rgba(var(--ion-color-medium-rgb), 0.12);
+}
+
+.accent-primary { background: rgba(var(--ion-color-primary-rgb), 0.12); color: var(--ion-color-primary); }
+.accent-secondary { background: rgba(var(--ion-color-secondary-rgb), 0.12); color: var(--ion-color-secondary); }
+.accent-tertiary { background: rgba(var(--ion-color-tertiary-rgb), 0.12); color: var(--ion-color-tertiary); }
+.accent-success { background: rgba(var(--ion-color-success-rgb), 0.12); color: var(--ion-color-success); }
+.accent-warning { background: rgba(var(--ion-color-warning-rgb), 0.12); color: var(--ion-color-warning); }
+
+.card-count {
+  color: var(--ion-color-medium);
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
+
+.state {
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.error-text {
+  color: var(--ion-color-danger);
+}
+
+.action-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+
+ion-card-title ion-icon {
+  vertical-align: middle;
+}

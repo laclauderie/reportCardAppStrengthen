@@ -1,0 +1,138 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Grade Level Subjects</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grade-level-subject-assignment-page">
+  <div class="page-shell">
+    <ng-container *ngIf="!loading(); else loadingTpl">
+      <ng-container *ngIf="!errorMessage(); else errorTpl">
+        <ion-card class="hero-card" *ngIf="gradeLevel() as grade">
+          <ion-card-header>
+            <ion-card-title>{{ grade.name }}</ion-card-title>
+            <ion-card-subtitle>
+              Assign subjects using the grade level education system and study level.
+            </ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="hero-meta">
+              <ion-badge color="primary">{{ grade.education_subsystem }}</ion-badge>
+              <ion-badge color="medium">{{ studyLevelLabel() }}</ion-badge>
+              <ion-badge color="success">{{ assignedSubjects().length }} assigned</ion-badge>
+              <ion-badge color="light">{{ currentAcademicYear?.name || 'No academic year' }}</ion-badge>
+              <ion-badge *ngIf="contextSource === 'setup-wizard'" color="tertiary">Setup wizard context</ion-badge>
+            </div>
+            <ion-note>{{ smartContextNote() }}</ion-note>
+          </ion-card-content>
+        </ion-card>
+
+        <div class="workspace-grid">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Available Subjects</ion-card-title>
+              <ion-card-subtitle>
+                Backend-consistent filter: establishment + education system + study level + active status.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-item lines="inset">
+                <ion-label position="stacked">Search</ion-label>
+                <ion-input [(ngModel)]="searchTerm" placeholder="Search available subjects...">
+                  <ion-icon slot="start" name="search-outline"></ion-icon>
+                </ion-input>
+              </ion-item>
+
+              <div class="bulk-bar">
+                <span>{{ filteredAvailableSubjects().length }} available</span>
+                <ion-button size="small" [disabled]="saving() || selectedSubjectIds.size === 0" (click)="assignSelected()">
+                  <ion-icon slot="start" name="layers-outline"></ion-icon>
+                  Assign Selected
+                </ion-button>
+              </div>
+
+              <ion-list *ngIf="filteredAvailableSubjects().length > 0; else noAvailableTpl">
+                <ion-item *ngFor="let row of filteredAvailableSubjects()">
+                  <ion-checkbox
+                    slot="start"
+                    [checked]="isSelected(row.id)"
+                    (ionChange)="toggleSelection(row.id, $event.detail.checked)"
+                  ></ion-checkbox>
+                  <ion-label>
+                    <h2>{{ row.name }}</h2>
+                    <p>
+                      {{ row.code || 'No code' }}
+                      <span *ngIf="row.subject_group"> • {{ row.subject_group }}</span>
+                      <span> • Coef {{ row.coefficient }}</span>
+                      <span> • Max {{ row.max_score }}</span>
+                    </p>
+                  </ion-label>
+                  <ion-button size="small" fill="outline" [disabled]="saving()" (click)="assignOne(row.id)">
+                    <ion-icon slot="start" name="link-outline"></ion-icon>
+                    Assign
+                  </ion-button>
+                </ion-item>
+              </ion-list>
+
+              <ng-template #noAvailableTpl>
+                <div class="empty-box">No matching available subject.</div>
+              </ng-template>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Assigned Subjects</ion-card-title>
+              <ion-card-subtitle>
+                These subjects define the academic structure for the grade level.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-list *ngIf="assignedSubjects().length > 0; else noAssignedTpl">
+                <ion-item *ngFor="let row of assignedSubjects()">
+                  <ion-label>
+                    <h2>{{ row.name }}</h2>
+                    <p>
+                      {{ row.code || 'No code' }}
+                      <span *ngIf="row.subject_group"> • {{ row.subject_group }}</span>
+                      <span> • Coef {{ row.coefficient }}</span>
+                      <span> • Max {{ row.max_score }}</span>
+                    </p>
+                  </ion-label>
+                  <ion-button size="small" color="danger" fill="clear" [disabled]="saving()" (click)="unassignOne(row.id)">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
+                    Remove
+                  </ion-button>
+                </ion-item>
+              </ion-list>
+
+              <ng-template #noAssignedTpl>
+                <div class="empty-box">No subject assigned yet.</div>
+              </ng-template>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingTpl>
+      <div class="state-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading grade level subject workspace...</p>
+      </div>
+    </ng-template>
+
+    <ng-template #errorTpl>
+      <div class="state-box error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>{{ errorMessage() }}</p>
+        <ion-button fill="outline" (click)="load()">Retry</ion-button>
+      </div>
+    </ng-template>
+  </div>
+</ion-content>

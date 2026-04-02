@@ -1,0 +1,367 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Grade Level Detail</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grade-level-detail-page">
+  <div class="page-shell">
+    <ng-container *ngIf="!loading; else loadingTpl">
+      <ng-container *ngIf="row as current; else emptyTpl">
+        <ion-card class="hero-card">
+          <ion-card-header>
+            <div class="hero-row">
+              <div>
+                <ion-card-title>{{ current.name }}</ion-card-title>
+                <ion-card-subtitle>
+                  Cameroon-oriented grade master data detail and maintenance.
+                </ion-card-subtitle>
+              </div>
+              <ion-badge [color]="current.is_active ? 'success' : 'medium'">
+                {{ current.is_active ? 'Active' : 'Inactive' }}
+              </ion-badge>
+            </div>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="hero-meta">
+              <div class="meta-pill">
+                <ion-icon name="pricetag-outline"></ion-icon>
+                <span>{{ current.code || 'No code' }}</span>
+              </div>
+              <div class="meta-pill">
+                <ion-icon name="school-outline"></ion-icon>
+                <span>{{ current.education_subsystem }}</span>
+              </div>
+              <div class="meta-pill">
+                <ion-icon name="eye-outline"></ion-icon>
+                <span>{{ studyLevelLabel() }}</span>
+              </div>
+              <div class="meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>{{ currentAcademicYear?.name || 'No current year' }}</span>
+              </div>
+            </div>
+            <ion-note>{{ smartContextNote() }}</ion-note>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" class="detail-segment">
+          <ion-segment-button value="overview">
+            <ion-label>Overview</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="edit">
+            <ion-label>Edit</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+
+        <ng-container *ngIf="activeTab() === 'overview'">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Academic Information</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="info-grid">
+                <div class="info-box"><span class="info-label">Name</span><strong>{{ current.name || '—' }}</strong></div>
+                <div class="info-box"><span class="info-label">Code</span><strong>{{ current.code || '—' }}</strong></div>
+                <div class="info-box"><span class="info-label">Education System</span><strong>{{ current.education_subsystem || '—' }}</strong></div>
+                <div class="info-box"><span class="info-label">Study Level</span><strong>{{ studyLevelLabel() }}</strong></div>
+                <div class="info-box"><span class="info-label">Cycle Stage</span><strong>{{ current.cycle_stage }}</strong></div>
+                <div class="info-box"><span class="info-label">Sort Order</span><strong>{{ current.sort_order }}</strong></div>
+                <div class="info-box"><span class="info-label">Terminal Class</span><strong>{{ current.is_terminal_class ? 'Yes' : 'No' }}</strong></div>
+                <div class="info-box"><span class="info-label">Status</span><strong>{{ current.is_active ? 'Active' : 'Inactive' }}</strong></div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Smart Ladder Reference</ion-card-title>
+              <ion-card-subtitle>
+                This is the recommended ladder for the current education system and study level.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-list>
+                <ion-item *ngFor="let suggested of smartTrack()">
+                  <ion-label>
+                    <h2>{{ suggested.name }}</h2>
+                    <p>{{ suggested.code || 'No code' }} • {{ suggested.hint }}</p>
+                  </ion-label>
+                  <ion-badge color="medium" *ngIf="suggested.is_terminal_class">Terminal</ion-badge>
+                </ion-item>
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Subject Backbone</ion-card-title>
+              <ion-card-subtitle>
+                Subjects are assigned using the grade level subsystem and study level.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-button color="primary" [routerLink]="['/establishment-admin/grade-levels', current.id, 'subjects']">
+                <ion-icon slot="start" name="book-outline"></ion-icon>
+                Manage Assigned Subjects
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Status Control</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-button [color]="current.is_active ? 'medium' : 'success'" [disabled]="togglingStatus" (click)="toggleActive()">
+                {{ current.is_active ? 'Deactivate' : 'Activate' }}
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="danger-zone-card">
+            <ion-card-header>
+              <ion-card-title>
+                <ion-icon name="warning-outline"></ion-icon>
+                Danger zone: delete wrong saved grade levels
+              </ion-card-title>
+              <ion-card-subtitle>
+                Use this section only when a single grade level or a full ladder was saved by mistake.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="danger-warning-box">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <div>
+                  <strong>Visible warning</strong>
+                  <p>
+                    Deletion permanently removes saved data from the database when the backend policy allows it.
+                    If hard delete is still blocked, the app will automatically deactivate the affected row(s) so they disappear from normal active workflows.
+                  </p>
+                </div>
+              </div>
+
+              <div class="danger-actions-grid">
+                <div class="danger-action-panel">
+                  <div class="danger-action-copy">
+                    <strong>Single deletion</strong>
+                    <p>Target only this saved row: <strong>{{ current.name }}</strong></p>
+                  </div>
+                  <ion-button color="danger" expand="block" [disabled]="removingSingle || removingBulk" (click)="reviewSingleRemoval()">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
+                    Review single deletion
+                  </ion-button>
+                </div>
+
+                <div class="danger-action-panel">
+                  <div class="danger-action-copy">
+                    <strong>Bulk deletion</strong>
+                    <p>
+                      Target the full ladder for <strong>{{ current.education_subsystem }}</strong> / <strong>{{ studyLevelLabel() }}</strong>.
+                      Matching rows: <strong>{{ removableGroupRows().length }}</strong>
+                    </p>
+                  </div>
+                  <ion-button
+                    color="danger"
+                    fill="outline"
+                    expand="block"
+                    [disabled]="!canRemoveBulk() || removingSingle || removingBulk"
+                    (click)="reviewBulkRemoval()">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
+                    Review ladder deletion
+                  </ion-button>
+                </div>
+              </div>
+
+              <ion-list *ngIf="removableGroupRows().length" class="danger-preview-list">
+                <ion-item *ngFor="let item of removableGroupPreview()">
+                  <ion-label>
+                    <h2>{{ item.name }}</h2>
+                    <p>{{ item.code || 'No code' }} • sort {{ item.sort_order }}</p>
+                  </ion-label>
+                  <ion-badge [color]="item.is_active ? 'success' : 'medium'">
+                    {{ item.is_active ? 'Active' : 'Inactive' }}
+                  </ion-badge>
+                </ion-item>
+              </ion-list>
+
+              <ion-note *ngIf="removableGroupExtraCount() > 0">
+                And {{ removableGroupExtraCount() }} more matching saved row(s).
+              </ion-note>
+
+              <ion-card class="danger-confirm-card" *ngIf="hasRemovalReview()">
+                <ion-card-header>
+                  <ion-card-title>{{ pendingRemovalTitle() }}</ion-card-title>
+                  <ion-card-subtitle>
+                    {{ pendingRemovalSummary() }}
+                  </ion-card-subtitle>
+                </ion-card-header>
+                <ion-card-content>
+                  <div class="danger-warning-box compact">
+                    <ion-icon name="warning-outline"></ion-icon>
+                    <div>
+                      <strong>Final confirmation</strong>
+                      <p>
+                        This action is meant to cancel data already saved by mistake. Review the preview below, then confirm the delete.
+                      </p>
+                    </div>
+                  </div>
+
+                  <ion-list class="danger-preview-list" *ngIf="pendingRemovalRows().length">
+                    <ion-item *ngFor="let item of pendingRemovalPreview()">
+                      <ion-label>
+                        <h2>{{ item.name }}</h2>
+                        <p>{{ item.code || 'No code' }} • {{ item.education_subsystem }} • {{ item.study_level }}</p>
+                      </ion-label>
+                    </ion-item>
+                  </ion-list>
+
+                  <ion-note *ngIf="pendingRemovalExtraCount() > 0">
+                    And {{ pendingRemovalExtraCount() }} more saved row(s) will be affected.
+                  </ion-note>
+
+                  <div class="danger-confirm-actions">
+                    <ion-button fill="outline" color="medium" (click)="cancelRemovalReview()">
+                      Cancel
+                    </ion-button>
+                    <ion-button
+                      color="danger"
+                      [disabled]="removingSingle || removingBulk"
+                      (click)="confirmReviewedRemoval()">
+                      <ion-icon slot="start" name="trash-outline"></ion-icon>
+                      {{ pendingRemovalButtonLabel() }}
+                    </ion-button>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-card-content>
+          </ion-card>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab() === 'edit'">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Edit Grade Level</ion-card-title>
+              <ion-card-subtitle>
+                Keep the fields consistent with the backend grade level model.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content class="form-grid">
+              <ion-item lines="inset" class="full-span">
+                <ion-label position="stacked">Name</ion-label>
+                <ion-input [(ngModel)]="form.name"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Code</ion-label>
+                <ion-input [(ngModel)]="form.code"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Education System in Cameroon</ion-label>
+                <ion-select [(ngModel)]="form.education_subsystem" (ionChange)="onSubsystemChange()">
+                  <ion-select-option *ngFor="let item of subsystems" [value]="item">{{ item }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Study Level</ion-label>
+                <ion-select [(ngModel)]="form.study_level">
+                  <ion-select-option *ngFor="let item of availableStudyLevelOptions()" [value]="item.value">
+                    {{ item.label }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Cycle Stage</ion-label>
+                <ion-input type="number" [(ngModel)]="form.cycle_stage"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Sort Order</ion-label>
+                <ion-input type="number" [(ngModel)]="form.sort_order"></ion-input>
+              </ion-item>
+
+              <div class="checkbox-card">
+                <ion-checkbox [(ngModel)]="form.is_terminal_class"></ion-checkbox>
+                <div>
+                  <strong>Terminal Class</strong>
+                  <p>Enable when the grade level is the final class in the selected ladder.</p>
+                </div>
+              </div>
+
+              <div class="checkbox-card">
+                <ion-checkbox [(ngModel)]="form.is_active"></ion-checkbox>
+                <div>
+                  <strong>Active</strong>
+                  <p>Inactive rows remain historical but are hidden from normal operational use.</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Quick Smart Apply</ion-card-title>
+              <ion-card-subtitle>
+                Apply a recommended class label and code from the smart ladder.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-list>
+                <ion-item *ngFor="let suggested of smartTrack(); let i = index">
+                  <ion-label>
+                    <h2>{{ suggested.name }}</h2>
+                    <p>{{ suggested.code || 'No code' }} • {{ suggested.hint }}</p>
+                  </ion-label>
+                  <ion-button fill="outline" size="small" (click)="applySuggestedTemplate(suggested, i)">
+                    Apply
+                  </ion-button>
+                </ion-item>
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card color="warning">
+            <ion-card-header>
+              <ion-card-title>Need to cancel a saved row?</ion-card-title>
+              <ion-card-subtitle>
+                The removal buttons are available in the Overview tab under “Removal / Cancel saved grade levels”.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-button fill="outline" color="warning" (click)="setTab('overview')">
+                Open Overview removal section
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" color="primary" [disabled]="saving || !isValid() || !formChanged()" (click)="save()">
+            <ion-icon slot="start" name="save-outline"></ion-icon>
+            Save Changes
+          </ion-button>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingTpl>
+      <div class="state-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading grade level...</p>
+      </div>
+    </ng-template>
+
+    <ng-template #emptyTpl>
+      <div class="state-box error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>Grade level not found.</p>
+      </div>
+    </ng-template>
+  </div>
+</ion-content>

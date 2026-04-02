@@ -1,0 +1,86 @@
+.report-card-page {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-bottom: 24px;
+}
+
+.page-shell {
+  display: grid;
+  gap: 16px;
+  padding: 16px 0 24px;
+}
+
+.metric-card ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-card strong {
+  font-size: 1.75rem;
+}
+
+.loading-state {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.muted {
+  opacity: 0.72;
+}
+
+.helper-copy {
+  margin-top: 0;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+
+.grade-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-stack-spaced {
+  margin-bottom: 16px;
+}
+
+.native-input,
+.native-textarea {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ion-color-medium);
+  background: transparent;
+  color: inherit;
+}
+
+.actions-row-spaced {
+  margin-bottom: 12px;
+}
+
+.badge-inline-offset {
+  margin-left: 8px;
+}

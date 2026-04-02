@@ -1,0 +1,62 @@
+<ion-split-pane contentId="parent-main">
+  <ion-menu contentId="parent-main" menuId="parent-menu" type="overlay">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Parent</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <div class="menu-summary ion-padding">
+        <div class="eyebrow">Parent portal</div>
+        <h2>Family visibility</h2>
+        <p>
+          Keep the parent experience focused on linked children, visible timetable information,
+          and published school documents only.
+        </p>
+      </div>
+
+      <div class="menu-group ion-padding-horizontal">
+        <div class="group-title">Main</div>
+        <ion-list lines="none">
+          <ion-menu-toggle auto-hide="false" *ngFor="let item of primaryItems">
+            <ion-item button detail="false" (click)="navigate(item.url)" [class.active-item]="isActive(item.url)">
+              <ion-icon [name]="item.icon" slot="start"></ion-icon>
+              <ion-label>
+                <div class="menu-item-row">
+                  <div class="menu-item-title">{{ item.title }}</div>
+                  <ion-badge *ngIf="item.badge" color="primary">{{ item.badge }}</ion-badge>
+                </div>
+                <p>{{ item.note }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+      </div>
+
+      <div class="menu-group ion-padding-horizontal">
+        <div class="group-title">Support</div>
+        <ion-list lines="none">
+          <ion-menu-toggle auto-hide="false" *ngFor="let item of supportItems">
+            <ion-item button detail="false" (click)="navigate(item.url)" [class.active-item]="isActive(item.url)">
+              <ion-icon [name]="item.icon" slot="start"></ion-icon>
+              <ion-label>
+                <div class="menu-item-title">{{ item.title }}</div>
+                <p>{{ item.note }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+      </div>
+
+      <ion-list lines="none" class="menu-bottom">
+        <ion-item button detail="false" (click)="logout()">
+          <ion-icon name="exit-outline" slot="start"></ion-icon>
+          <ion-label>Exit</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <ion-router-outlet id="parent-main"></ion-router-outlet>
+</ion-split-pane>

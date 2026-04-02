@@ -1,0 +1,84 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()" aria-label="Back to dashboard">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Grades &amp; Subjects</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()" aria-label="Refresh coverage">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-padding">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Coverage overview</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-note class="ion-display-block">
+          Review grade levels and open the detail page to assign or remove subjects using the existing assignment workspace.
+        </ion-note>
+        <div class="stats-badges ion-margin-top ion-display-flex ion-flex-wrap">
+          <ion-badge color="medium">Total {{ stats.total }}</ion-badge>
+          <ion-badge color="danger">Empty {{ stats.empty }}</ion-badge>
+          <ion-badge color="warning">Partial {{ stats.partial }}</ion-badge>
+          <ion-badge color="success">Ready {{ stats.ready }}</ion-badge>
+        </div>
+        <div class="ion-margin-top">
+          <ion-button color="primary" (click)="openWorkspace()">
+            <ion-icon slot="start" name="layers-outline"></ion-icon>
+            Open academic workspace
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-searchbar [(ngModel)]="searchTerm" placeholder="Search by grade level, code, subsystem, study level, or subject"></ion-searchbar>
+
+    <div *ngIf="loading" class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+      <p>Loading coverage...</p>
+    </div>
+
+    <ion-card *ngIf="!loading && errorMessage">
+      <ion-card-content>
+        <ion-note color="danger">{{ errorMessage }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!loading && !errorMessage && !filteredRows.length">
+      <ion-card-content class="ion-text-center">
+        <ion-icon name="school-outline" class="icon-large"></ion-icon>
+        <h2>No grade levels found</h2>
+        <p>Create grade levels first, then come back here to review subject coverage.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list inset="true" *ngIf="!loading && filteredRows.length">
+      <ion-item button detail="false" *ngFor="let row of filteredRows; trackBy: trackByGradeLevelId" (click)="openDetail(row)">
+        <ion-label>
+          <h2>{{ row.gradeLevel.name }}</h2>
+          <p>
+            {{ row.gradeLevel.education_subsystem }} • {{ row.gradeLevel.study_level }}
+            <span *ngIf="row.gradeLevel.code">• {{ row.gradeLevel.code }}</span>
+          </p>
+          <p>{{ row.assignedCount }} assigned • {{ row.availableCount }} available</p>
+        </ion-label>
+        <ion-badge [color]="coverageColor(row)">{{ coverageLabel(row) }}</ion-badge>
+        <ion-note slot="end">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </ion-note>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

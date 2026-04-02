@@ -1,0 +1,33 @@
+<ion-grid>
+  <ion-row>
+    <ion-col></ion-col>
+    <ion-col *ngFor="let d of days"><strong>{{ d }}</strong></ion-col>
+  </ion-row>
+
+  <ion-row *ngFor="let h of hours">
+    <ion-col><strong>{{ h }}</strong></ion-col>
+
+    <ion-col *ngFor="let d of days">
+      <ion-card *ngIf="getEntry(d, h) as e; else emptyCell"
+        [color]="canAssign(e) ? 'light' : 'danger'">
+
+        <div class="timetable-cell">
+          <div class="subject">{{ subjectLabel(e) }}</div>
+          <div class="class">{{ classLabel(e) }}</div>
+          <div class="class">{{ teacherLabel(e) }}</div>
+          <div class="conflict" *ngIf="!canAssign(e)">Conflict</div>
+        </div>
+
+      </ion-card>
+      <ng-template #emptyCell>
+        <ion-card color="light">
+          <div class="timetable-cell">
+            <div class="subject">Open slot</div>
+            <div class="class">Teacher TBD</div>
+          </div>
+        </ion-card>
+      </ng-template>
+    </ion-col>
+
+  </ion-row>
+</ion-grid>

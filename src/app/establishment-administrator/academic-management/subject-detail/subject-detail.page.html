@@ -1,0 +1,287 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Subject Detail</ion-title>
+
+    <ion-buttons slot="end" *ngIf="row">
+      <ion-button fill="clear" color="primary" [disabled]="saving || loading" (click)="setTab('edit')">
+        <ion-icon slot="start" name="create-outline"></ion-icon>
+        Edit
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="subject-detail-page">
+  <div class="page-shell">
+    <ng-container *ngIf="!loading; else loadingTpl">
+      <ng-container *ngIf="row; else emptyTpl">
+        <ion-card class="hero-card">
+          <ion-card-header>
+            <div class="hero-row">
+              <div>
+                <ion-card-title>{{ row.name }}</ion-card-title>
+                <ion-card-subtitle>
+                  View and manage this subject from one page.
+                </ion-card-subtitle>
+              </div>
+
+              <ion-badge [color]="row.is_active ? 'success' : 'medium'">
+                {{ row.is_active ? 'Active' : 'Inactive' }}
+              </ion-badge>
+            </div>
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="hero-meta">
+              <div class="meta-pill">
+                <ion-icon name="pricetag-outline"></ion-icon>
+                <span>{{ row.code || 'No code' }}</span>
+              </div>
+
+              <div class="meta-pill">
+                <ion-icon name="book-outline"></ion-icon>
+                <span>{{ row.subject_group || 'No group' }}</span>
+              </div>
+
+              <div class="meta-pill">
+                <ion-icon name="eye-outline"></ion-icon>
+                <span>{{ row.education_subsystem }} • {{ row.study_level }}</span>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" class="detail-segment">
+          <ion-segment-button value="overview">
+            <ion-label>Overview</ion-label>
+          </ion-segment-button>
+
+          <ion-segment-button value="edit">
+            <ion-label>Edit</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+
+        <ng-container *ngIf="activeTab() === 'overview'">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Subject Information</ion-card-title>
+            </ion-card-header>
+
+            <ion-card-content>
+              <div class="info-grid">
+                <div class="info-box">
+                  <span class="info-label">Name</span>
+                  <strong>{{ row.name }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Code</span>
+                  <strong>{{ row.code || '—' }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Subsystem</span>
+                  <strong>{{ row.education_subsystem }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Study Level</span>
+                  <strong>{{ row.study_level }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Subject Group</span>
+                  <strong>{{ row.subject_group || '—' }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Coefficient</span>
+                  <strong>{{ row.coefficient }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Max Score</span>
+                  <strong>{{ row.max_score }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Optional</span>
+                  <strong>{{ row.is_optional ? 'Yes' : 'No' }}</strong>
+                </div>
+
+                <div class="info-box">
+                  <span class="info-label">Status</span>
+                  <strong>{{ row.is_active ? 'Active' : 'Inactive' }}</strong>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Status Control</ion-card-title>
+              <ion-card-subtitle>
+                Activate or deactivate this subject without leaving the page.
+              </ion-card-subtitle>
+            </ion-card-header>
+
+            <ion-card-content>
+              <div class="status-row">
+                <div class="status-text">
+                  <strong>{{ row.is_active ? 'Currently active' : 'Currently inactive' }}</strong>
+                  <span>
+                    {{ row.is_active
+                      ? 'This subject is available for academic use.'
+                      : 'This subject is hidden from active use.' }}
+                  </span>
+                </div>
+
+                <ion-button
+                  [color]="row.is_active ? 'medium' : 'success'"
+                  [disabled]="togglingStatus"
+                  (click)="toggleActive()"
+                >
+                  {{ row.is_active ? 'Deactivate' : 'Activate' }}
+                </ion-button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab() === 'edit'">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Edit Subject</ion-card-title>
+              <ion-card-subtitle>
+                Update subject fields in a safe and mobile-friendly form.
+              </ion-card-subtitle>
+            </ion-card-header>
+
+            <ion-card-content class="form-grid">
+              <ion-item lines="inset" class="full-span">
+                <ion-label position="stacked">Name</ion-label>
+                <ion-input [(ngModel)]="form.name" placeholder="Example: Mathematics"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Code</ion-label>
+                <ion-input [(ngModel)]="form.code" placeholder="MATH"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Subsystem</ion-label>
+                <ion-select [(ngModel)]="form.education_subsystem">
+                  <ion-select-option *ngFor="let item of subsystemOptions" [value]="item">
+                    {{ item }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Study Level</ion-label>
+                <ion-select [(ngModel)]="form.study_level">
+                  <ion-select-option *ngFor="let item of studyLevelOptions" [value]="item">
+                    {{ item }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Subject Group</ion-label>
+                <ion-input [(ngModel)]="form.subject_group" placeholder="Sciences / Languages / Arts"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Coefficient</ion-label>
+                <ion-input [(ngModel)]="form.coefficient"></ion-input>
+              </ion-item>
+
+              <ion-item lines="inset">
+                <ion-label position="stacked">Max Score</ion-label>
+                <ion-input [(ngModel)]="form.max_score"></ion-input>
+              </ion-item>
+
+              <div class="checkbox-card">
+                <ion-checkbox [(ngModel)]="form.is_optional"></ion-checkbox>
+                <div>
+                  <strong>Optional Subject</strong>
+                  <p>Enable this if the subject is not compulsory.</p>
+                </div>
+              </div>
+
+              <div class="checkbox-card">
+                <ion-checkbox [(ngModel)]="form.is_active"></ion-checkbox>
+                <div>
+                  <strong>Active</strong>
+                  <p>Disable this to keep the subject available historically but inactive.</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card *ngIf="!isValid()">
+            <ion-card-content>
+              <div class="warning-box">
+                <ion-icon name="alert-circle-outline" color="warning"></ion-icon>
+                <div>
+                  <strong>Name is required.</strong>
+                  <p>Please enter a valid subject name before saving.</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card *ngIf="isValid() && formChanged()">
+            <ion-card-content>
+              <div class="success-box">
+                <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
+                <div>
+                  <strong>Changes ready.</strong>
+                  <p>You can save this update now.</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #loadingTpl>
+      <div class="state-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading subject...</p>
+      </div>
+    </ng-template>
+
+    <ng-template #emptyTpl>
+      <div class="state-box error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>Subject not found.</p>
+      </div>
+    </ng-template>
+  </div>
+</ion-content>
+
+<div class="sticky-action-bar" *ngIf="row && activeTab() === 'edit'">
+  <div class="sticky-action-inner">
+    <div class="sticky-meta">
+      <strong>{{ form.name || 'Subject' }}</strong>
+      <span>{{ formChanged() ? 'Unsaved changes' : 'No changes yet' }}</span>
+    </div>
+
+    <ion-button
+      color="primary"
+      [disabled]="saving || !isValid() || !formChanged()"
+      (click)="save()"
+    >
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      Save Changes
+    </ion-button>
+  </div>
+</div>

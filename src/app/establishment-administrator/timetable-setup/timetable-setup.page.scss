@@ -1,0 +1,81 @@
+.timetable-setup-page {
+  --background: var(--ion-color-light, #f7f8fb);
+}
+
+.loading-wrap {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
+}
+
+.hero-card,
+.group-card,
+.hint-card {
+  border-radius: 20px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1rem;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .75rem;
+  color: var(--ion-color-medium);
+  margin-bottom: .5rem;
+}
+
+.hero-stats {
+  display: grid;
+  gap: .75rem;
+}
+
+.stat-box {
+  padding: .9rem 1rem;
+  border-radius: 16px;
+  background: rgba(var(--ion-color-primary-rgb), .08);
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-box.warning {
+  background: rgba(var(--ion-color-warning-rgb), .12);
+}
+
+.stat-box.success {
+  background: rgba(var(--ion-color-success-rgb), .12);
+}
+
+.stat-box span {
+  color: var(--ion-color-medium);
+  font-size: .85rem;
+}
+
+.stat-box strong {
+  font-size: 1.4rem;
+  margin-top: .25rem;
+}
+
+.filter-grid,
+.hint-card {
+  margin-top: 1rem;
+}
+
+ion-segment {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.assignment-hint {
+  margin-top: .35rem;
+  color: var(--ion-color-warning-shade, #8a6d00);
+  font-size: .82rem;
+}

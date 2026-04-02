@@ -1,0 +1,46 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/global-admin/establishments"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Create establishment</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>New school</ion-card-title>
+      <ion-card-subtitle>Cameroon bilingual setup (Francophone / Anglophone)</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">Name *</ion-label>
+        <ion-input [(ngModel)]="name" placeholder="e.g. Lycée Bilingue de ..."></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">System *</ion-label>
+        <ion-select [(ngModel)]="systemCode" interface="popover">
+          <ion-select-option value="CM-FR">CM-FR (Francophone)</ion-select-option>
+          <ion-select-option value="CM-EN">CM-EN (Anglophone)</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Country</ion-label>
+        <ion-input [(ngModel)]="country" placeholder="Cameroon"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">City *</ion-label>
+        <ion-input [(ngModel)]="city" placeholder="Yaoundé / Douala / Buea"></ion-input>
+      </ion-item>
+
+      <ion-button expand="block" [disabled]="saving" (click)="save()">
+        {{ saving ? 'Saving…' : 'Create' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

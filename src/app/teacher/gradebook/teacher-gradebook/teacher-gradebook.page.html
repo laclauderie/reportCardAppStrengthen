@@ -1,0 +1,122 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Gradebook</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadData()" [disabled]="loading">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Refresh
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="teacher-gradebook-page ion-padding">
+  <div *ngIf="loading" class="loading-wrap">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>{{ context?.academicYearName || 'Current year' }}</ion-card-subtitle>
+        <ion-card-title>Assessment filters</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="filters-grid">
+          <div>
+            <ion-label class="filter-label">Class</ion-label>
+            <ion-select interface="popover" [(ngModel)]="selectedClassId" (ionChange)="onSelectionChange()">
+              <ion-select-option value="">All linked classes</ion-select-option>
+              <ion-select-option *ngFor="let option of classOptions" [value]="option.classId">{{ option.className }}</ion-select-option>
+            </ion-select>
+          </div>
+          <div>
+            <ion-label class="filter-label">Subject</ion-label>
+            <ion-select interface="popover" [(ngModel)]="selectedSubjectId" (ionChange)="onSelectionChange()">
+              <ion-select-option value="">All linked subjects</ion-select-option>
+              <ion-select-option *ngFor="let option of subjectOptions" [value]="option.subjectId">{{ option.subjectName }}</ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" sizeLg="5">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Assessments in scope</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="empty-state" *ngIf="!assessments.length">No assessment is linked to the current class and subject filter.</div>
+              <ion-list lines="inset" *ngIf="assessments.length">
+                <ion-item button detail="false" *ngFor="let assessment of assessments" (click)="selectAssessment(assessment)" [class.active-item]="selectedAssessment?.assessmentId === assessment.assessmentId">
+                  <ion-label>
+                    <h3>{{ assessment.title }}</h3>
+                    <p>{{ assessment.className }} • {{ assessment.subjectName }}</p>
+                    <p>
+                      {{ assessment.assessmentDate || assessment.dueDate || 'No date' }}
+                      <span *ngIf="assessment.maxScore !== null"> • /{{ assessment.maxScore }}</span>
+                      <span *ngIf="assessment.weight !== null"> • weight {{ assessment.weight }}</span>
+                    </p>
+                  </ion-label>
+                  <ion-chip [color]="publishedTone(assessment)">{{ assessment.isPublished ? 'published' : 'draft' }}</ion-chip>
+                </ion-item>
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+
+        <ion-col size="12" sizeLg="7">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-subtitle *ngIf="selectedAssessment">{{ selectedAssessment.className }} • {{ selectedAssessment.subjectName }}</ion-card-subtitle>
+              <ion-card-title>{{ selectedAssessment?.title || 'Assessment preview' }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="empty-state" *ngIf="!selectedAssessment">Select an assessment to preview its score sheet.</div>
+              <div class="loading-wrap small" *ngIf="previewLoading">
+                <ion-spinner></ion-spinner>
+              </div>
+
+              <ng-container *ngIf="selectedAssessment && !previewLoading">
+                <div class="preview-summary">
+                  <ion-chip color="primary">{{ scorePreview.length }} student(s)</ion-chip>
+                  <ion-chip color="success">{{ scoreFilledCount() }} row(s) with data</ion-chip>
+                </div>
+
+                <ion-list lines="inset" *ngIf="scorePreview.length">
+                  <ion-item *ngFor="let row of scorePreview | slice:0:10">
+                    <ion-label>
+                      <h3>{{ row.studentName }}</h3>
+                      <p>{{ row.matricule || 'No matricule' }}</p>
+                      <p>
+                        Score: {{ row.score ?? '—' }}
+                        <span *ngIf="row.isAbsent"> • absent</span>
+                        <span *ngIf="row.isExcused"> • excused</span>
+                      </p>
+                      <p *ngIf="row.teacherComment">{{ row.teacherComment }}</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+
+                <div class="preview-note" *ngIf="scorePreview.length > 10">
+                  Showing 10 rows in preview. Open the grade entry page to edit the full sheet.
+                </div>
+
+                <div class="action-row">
+                  <ion-button [disabled]="!canOpenEntry" (click)="openEntry()">Open grade entry</ion-button>
+                </div>
+              </ng-container>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ng-container>
+</ion-content>

@@ -1,0 +1,98 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/landing"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Login</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="auth-bg">
+  <div class="auth-wrap ion-padding">
+    <div class="brand">
+      <div class="brand-badge">
+        <ion-icon name="school-outline" aria-hidden="true"></ion-icon>
+      </div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to access your ReportCard account</p>
+    </div>
+
+    <ion-card class="auth-card">
+      <ion-card-content>
+        <ion-item lines="none" class="input-item">
+          <ion-icon name="mail-outline" slot="start" aria-hidden="true"></ion-icon>
+          <ion-label position="stacked">Email Address</ion-label>
+          <ion-input
+            [(ngModel)]="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email">
+          </ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="input-item">
+          <ion-icon name="lock-closed-outline" slot="start" aria-hidden="true"></ion-icon>
+          <ion-label position="stacked">Password</ion-label>
+          <ion-input
+            [(ngModel)]="password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          ></ion-input>
+          <ion-button
+            slot="end"
+            fill="clear"
+            size="small"
+            class="icon-btn"
+            (click)="toggleShowPassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <div class="row">
+          <ion-item lines="none" class="remember">
+            <ion-checkbox [(ngModel)]="rememberMe" slot="start"></ion-checkbox>
+            <ion-label>Remember me</ion-label>
+          </ion-item>
+
+          <ion-button fill="clear" size="small" routerLink="/reset-password">
+            Forgot password?
+          </ion-button>
+        </div>
+
+        <ion-button expand="block" class="primary-btn ion-margin-top" [disabled]="isBusy" (click)="onLogin()">
+          <ion-icon name="log-in-outline" slot="start"></ion-icon>
+          {{ isBusy ? 'Signing in…' : 'Login' }}
+        </ion-button>
+
+        <div class="divider">
+          <span>Don’t have an account?</span>
+        </div>
+
+        <ion-button expand="block" fill="outline" routerLink="/register" class="secondary-btn">
+          <ion-icon name="person-add-outline" slot="start"></ion-icon>
+          Create Account
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="code-card">
+      <ion-card-content>
+        <div class="code-head">
+          <ion-icon name="key-outline" aria-hidden="true"></ion-icon>
+          <div>
+            <div class="code-title">Have a Registration Code?</div>
+            <div class="code-sub">Students can activate their account instantly</div>
+          </div>
+        </div>
+
+        <ion-button expand="block" routerLink="/landing" class="code-btn">
+          <ion-icon name="key-outline" slot="start"></ion-icon>
+          Use Registration Code
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

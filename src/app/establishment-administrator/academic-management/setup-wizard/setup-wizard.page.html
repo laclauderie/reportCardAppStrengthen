@@ -1,0 +1,171 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goToDashboard()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Setup Wizard</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="construct-outline" class="title-icon"></ion-icon>
+        Academic Structure Setup
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-chip color="primary">Step {{ step }} / 3</ion-chip>
+      <ion-note class="ion-display-block ion-margin-top">
+        Use this wizard to generate a safe, standardized grade-level tree for the selected establishment.
+        The selected academic year, subsystem, and study levels are now stored immediately as shared setup context.
+      </ion-note>
+      <ion-note *ngIf="previewUsesTemplateTable" class="ion-display-block ion-margin-top" color="success">
+        Preview source: database template table.
+      </ion-note>
+      <ion-note *ngIf="!previewUsesTemplateTable" class="ion-display-block ion-margin-top" color="warning">
+        Preview source: built-in fallback definitions. This still works even if the template migration is not available yet.
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="loading">
+    <ion-card-content class="ion-text-center">
+      <ion-spinner></ion-spinner>
+    </ion-card-content>
+  </ion-card>
+
+  <ng-container *ngIf="!loading">
+    <section *ngIf="step === 1">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>1. Select education system</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-radio-group [(ngModel)]="form.educationSubsystem" (ionChange)="onSubsystemChanged()">
+            <ion-item *ngFor="let item of subsystemOptions; trackBy: trackBySubsystemOption">
+              <ion-radio slot="start" [value]="item.value"></ion-radio>
+              <ion-label>
+                <h3>{{ item.label }}</h3>
+                <p>{{ item.help }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-radio-group>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section *ngIf="step === 2">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>2. Select shared academic context</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-label position="stacked">Academic year</ion-label>
+            <ion-select [(ngModel)]="form.academicYearId" interface="popover" (ionChange)="onAcademicYearChanged()">
+              <ion-select-option *ngFor="let year of academicYears; trackBy: trackByAcademicYear" [value]="year.id">
+                {{ year.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-button fill="outline" size="small" class="manage-year-button" (click)="goToAcademicYears()">
+            <ion-icon slot="start" name="create-outline"></ion-icon>
+            Manage academic years
+          </ion-button>
+
+          <ion-note color="medium" class="ion-display-block ion-margin-top ion-margin-bottom">
+            Choose every study level offered by this establishment for the selected subsystem.
+            The first selected level becomes the default level reused by pages that still accept a single study level.
+          </ion-note>
+
+          <ion-item *ngFor="let item of studyLevelOptions; trackBy: trackByStudyLevelOption">
+            <ion-checkbox
+              slot="start"
+              [checked]="form.studyLevels.includes(item.value)"
+              (ionChange)="toggleStudyLevel(item.value, $event.detail.checked)">
+            </ion-checkbox>
+            <ion-label>
+              <h3>{{ item.label }}</h3>
+              <p>{{ item.help }}</p>
+            </ion-label>
+          </ion-item>
+
+          <ion-item lines="none" class="secondary-action-row">
+            <ion-checkbox slot="start" [(ngModel)]="form.replaceExisting"></ion-checkbox>
+            <ion-label>
+              <h3>Replace existing ladders</h3>
+              <p>Delete or deactivate existing ladders for the selected branches before generating again.</p>
+            </ion-label>
+          </ion-item>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section *ngIf="step === 3">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="sparkles-outline" class="title-icon"></ion-icon>
+            3. Preview generated structure
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-note class="ion-display-block">
+            Selected system: <strong>{{ form.educationSubsystem }}</strong>
+          </ion-note>
+          <ion-note class="ion-display-block ion-margin-top">
+            Selected branches: <strong>{{ form.studyLevels.join(', ') }}</strong>
+          </ion-note>
+          <ion-note class="ion-display-block ion-margin-top">
+            Academic year context: <strong>{{ selectedAcademicYearLabel }}</strong>
+          </ion-note>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card *ngIf="previewLoading">
+        <ion-card-content class="ion-text-center">
+          <ion-spinner></ion-spinner>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card *ngFor="let block of previewBlocks; trackBy: trackByPreviewBlock">
+        <ion-card-header>
+          <ion-card-title>{{ block.studyLevelLabel }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item *ngFor="let row of block.gradeLevels; trackBy: trackByPreviewGradeLevel">
+              <ion-label>
+                <h3>{{ row.label }}</h3>
+                <p>Stage {{ row.cycleStage }}<span *ngIf="row.isTerminalClass"> • Terminal class</span></p>
+              </ion-label>
+              <ion-chip color="tertiary">{{ row.code }}</ion-chip>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <div class="wizard-actions">
+      <ion-button fill="outline" color="medium" (click)="prev()" [disabled]="step === 1 || generating">
+        Back
+      </ion-button>
+      <ion-button *ngIf="step < 3" (click)="next()" [disabled]="!canGoNext || generating">
+        Next
+      </ion-button>
+      <ion-button *ngIf="step === 3" color="success" (click)="generate()" [disabled]="!canGenerate">
+        <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+        Generate structure
+      </ion-button>
+    </div>
+
+    <ion-note *ngIf="errorMessage" color="danger" class="ion-display-block ion-margin-top">
+      {{ errorMessage }}
+    </ion-note>
+  </ng-container>
+</ion-content>

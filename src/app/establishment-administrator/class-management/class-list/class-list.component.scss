@@ -1,0 +1,82 @@
+.class-list-page {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+.page-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 0 32px;
+}
+
+.filter-grid,
+.stats-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.filter-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.class-card {
+  margin-top: 12px;
+}
+
+.title-row,
+.actions-row,
+.teacher-line,
+.pill-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px 0;
+}
+
+.stats-grid > div {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-light-rgb), 0.7);
+  text-align: center;
+}
+
+.stats-grid strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+.stats-grid span,
+.teacher-line span,
+.empty-state p,
+.state-box p {
+  color: var(--ion-color-medium);
+}
+
+.empty-state,
+.state-box {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  padding: 28px 12px;
+}
+
+.empty-state ion-icon {
+  font-size: 36px;
+}
+
+.state-box.error {
+  color: var(--ion-color-danger);
+}
+
+@media (max-width: 640px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

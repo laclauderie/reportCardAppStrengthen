@@ -1,0 +1,469 @@
+{
+  "hash": "395c84fb",
+  "configHash": "d44a0fc8",
+  "lockfileHash": "159c8852",
+  "browserHash": "2c31eced",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "a4f4fcde",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "1f0b8010",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "b2f6887a",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "a040f0bb",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "96a06fe2",
+      "needsInterop": false
+    },
+    "@ionic/angular": {
+      "src": "../../../../../../node_modules/@ionic/angular/fesm2022/ionic-angular.mjs",
+      "file": "@ionic_angular.js",
+      "fileHash": "8389e045",
+      "needsInterop": false
+    },
+    "@ionic/angular/standalone": {
+      "src": "../../../../../../node_modules/@ionic/angular/fesm2022/ionic-angular-standalone.mjs",
+      "file": "@ionic_angular_standalone.js",
+      "fileHash": "26417e23",
+      "needsInterop": false
+    },
+    "@supabase/supabase-js": {
+      "src": "../../../../../../node_modules/@supabase/supabase-js/dist/index.mjs",
+      "file": "@supabase_supabase-js.js",
+      "fileHash": "c382a8b8",
+      "needsInterop": false
+    },
+    "ionicons": {
+      "src": "../../../../../../node_modules/ionicons/dist/index.js",
+      "file": "ionicons.js",
+      "fileHash": "3e4f443d",
+      "needsInterop": false
+    },
+    "ionicons/icons": {
+      "src": "../../../../../../node_modules/ionicons/icons/index.mjs",
+      "file": "ionicons_icons.js",
+      "fileHash": "28278c8e",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "e1a76a33",
+      "needsInterop": false
+    },
+    "zone.js": {
+      "src": "../../../../../../node_modules/zone.js/fesm2015/zone.js",
+      "file": "zone__js.js",
+      "fileHash": "df56fc41",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "p-Cyd00tgZ-MXL5PHSH": {
+      "file": "p-Cyd00tgZ-MXL5PHSH.js"
+    },
+    "p-DyHPCMyn-V636NR4K": {
+      "file": "p-DyHPCMyn-V636NR4K.js"
+    },
+    "p-OuiHmXO5-QFUS4O7U": {
+      "file": "p-OuiHmXO5-QFUS4O7U.js"
+    },
+    "p-BmVRXR1y-X6O6CBFP": {
+      "file": "p-BmVRXR1y-X6O6CBFP.js"
+    },
+    "ion-tab-bar_2.entry-VVDD4L25": {
+      "file": "ion-tab-bar_2__entry-VVDD4L25.js"
+    },
+    "ion-tab_2.entry-UDSVIRYE": {
+      "file": "ion-tab_2__entry-UDSVIRYE.js"
+    },
+    "ion-text.entry-5LOGCCMJ": {
+      "file": "ion-text__entry-5LOGCCMJ.js"
+    },
+    "ion-textarea.entry-LMKHNLFJ": {
+      "file": "ion-textarea__entry-LMKHNLFJ.js"
+    },
+    "ion-toast.entry-XJRJD4BD": {
+      "file": "ion-toast__entry-XJRJD4BD.js"
+    },
+    "ion-toggle.entry-BJZAQGES": {
+      "file": "ion-toggle__entry-BJZAQGES.js"
+    },
+    "p-fVuFT3Wd-AHUMR2AB": {
+      "file": "p-fVuFT3Wd-AHUMR2AB.js"
+    },
+    "p-D6Ynv7Xh-MSRPRC4L": {
+      "file": "p-D6Ynv7Xh-MSRPRC4L.js"
+    },
+    "ion-searchbar.entry-DA4LGHP4": {
+      "file": "ion-searchbar__entry-DA4LGHP4.js"
+    },
+    "ion-segment-content.entry-34G34QVU": {
+      "file": "ion-segment-content__entry-34G34QVU.js"
+    },
+    "ion-segment-view.entry-OQUQYG7J": {
+      "file": "ion-segment-view__entry-OQUQYG7J.js"
+    },
+    "ion-segment_2.entry-3SFC4LSG": {
+      "file": "ion-segment_2__entry-3SFC4LSG.js"
+    },
+    "ion-select-modal.entry-2VGPVU4I": {
+      "file": "ion-select-modal__entry-2VGPVU4I.js"
+    },
+    "ion-select_3.entry-5BBO444S": {
+      "file": "ion-select_3__entry-5BBO444S.js"
+    },
+    "ion-spinner.entry-OMED6U5A": {
+      "file": "ion-spinner__entry-OMED6U5A.js"
+    },
+    "ion-split-pane.entry-PWOUS4ZM": {
+      "file": "ion-split-pane__entry-PWOUS4ZM.js"
+    },
+    "ion-popover.entry-TCMRB2BW": {
+      "file": "ion-popover__entry-TCMRB2BW.js"
+    },
+    "ion-progress-bar.entry-4ONXYTDC": {
+      "file": "ion-progress-bar__entry-4ONXYTDC.js"
+    },
+    "ion-radio_2.entry-WAELWMT3": {
+      "file": "ion-radio_2__entry-WAELWMT3.js"
+    },
+    "chunk-4YTI4ER5": {
+      "file": "chunk-4YTI4ER5.js"
+    },
+    "ion-range.entry-22YVF7QP": {
+      "file": "ion-range__entry-22YVF7QP.js"
+    },
+    "ion-refresher_2.entry-63VVNBNS": {
+      "file": "ion-refresher_2__entry-63VVNBNS.js"
+    },
+    "chunk-EKTWLTWC": {
+      "file": "chunk-EKTWLTWC.js"
+    },
+    "ion-reorder_2.entry-GXZ7KDXI": {
+      "file": "ion-reorder_2__entry-GXZ7KDXI.js"
+    },
+    "ion-ripple-effect.entry-CG33EIII": {
+      "file": "ion-ripple-effect__entry-CG33EIII.js"
+    },
+    "ion-route_4.entry-2QUXACPY": {
+      "file": "ion-route_4__entry-2QUXACPY.js"
+    },
+    "ion-item_8.entry-WO2WLBM4": {
+      "file": "ion-item_8__entry-WO2WLBM4.js"
+    },
+    "ion-loading.entry-XC5PRREL": {
+      "file": "ion-loading__entry-XC5PRREL.js"
+    },
+    "ion-menu_3.entry-TRREVMW3": {
+      "file": "ion-menu_3__entry-TRREVMW3.js"
+    },
+    "ion-modal.entry-523EUMWL": {
+      "file": "ion-modal__entry-523EUMWL.js"
+    },
+    "ion-nav_2.entry-WGUTRD5J": {
+      "file": "ion-nav_2__entry-WGUTRD5J.js"
+    },
+    "ion-picker-column-option.entry-7XZ33DBL": {
+      "file": "ion-picker-column-option__entry-7XZ33DBL.js"
+    },
+    "ion-picker-column.entry-BLMNGYKC": {
+      "file": "ion-picker-column__entry-BLMNGYKC.js"
+    },
+    "ion-picker.entry-XI5VMOZR": {
+      "file": "ion-picker__entry-XI5VMOZR.js"
+    },
+    "ion-datetime_3.entry-3CVTMVSV": {
+      "file": "ion-datetime_3__entry-3CVTMVSV.js"
+    },
+    "ion-fab_3.entry-UFVZT2JY": {
+      "file": "ion-fab_3__entry-UFVZT2JY.js"
+    },
+    "ion-img.entry-Z2OFQS33": {
+      "file": "ion-img__entry-Z2OFQS33.js"
+    },
+    "ion-infinite-scroll_2.entry-AUSLOLM2": {
+      "file": "ion-infinite-scroll_2__entry-AUSLOLM2.js"
+    },
+    "ion-input-otp.entry-H7DVNOCH": {
+      "file": "ion-input-otp__entry-H7DVNOCH.js"
+    },
+    "ion-input-password-toggle.entry-MPYL2NFL": {
+      "file": "ion-input-password-toggle__entry-MPYL2NFL.js"
+    },
+    "ion-input.entry-CX5Z7GBL": {
+      "file": "ion-input__entry-CX5Z7GBL.js"
+    },
+    "chunk-H2ESJSAV": {
+      "file": "chunk-H2ESJSAV.js"
+    },
+    "chunk-PR7253ON": {
+      "file": "chunk-PR7253ON.js"
+    },
+    "ion-item-option_3.entry-YRKL3EXC": {
+      "file": "ion-item-option_3__entry-YRKL3EXC.js"
+    },
+    "chunk-BW7P24PA": {
+      "file": "chunk-BW7P24PA.js"
+    },
+    "ion-backdrop.entry-BYCAF5QV": {
+      "file": "ion-backdrop__entry-BYCAF5QV.js"
+    },
+    "ion-breadcrumb_2.entry-YHVDAFJK": {
+      "file": "ion-breadcrumb_2__entry-YHVDAFJK.js"
+    },
+    "ion-button_2.entry-M5R5L7QA": {
+      "file": "ion-button_2__entry-M5R5L7QA.js"
+    },
+    "ion-card_5.entry-AY35OLHG": {
+      "file": "ion-card_5__entry-AY35OLHG.js"
+    },
+    "ion-checkbox.entry-YQZU6XYS": {
+      "file": "ion-checkbox__entry-YQZU6XYS.js"
+    },
+    "chunk-5FN4WTS4": {
+      "file": "chunk-5FN4WTS4.js"
+    },
+    "ion-chip.entry-GL7N6HCU": {
+      "file": "ion-chip__entry-GL7N6HCU.js"
+    },
+    "ion-col_3.entry-TXGOJJDG": {
+      "file": "ion-col_3__entry-TXGOJJDG.js"
+    },
+    "ion-datetime-button.entry-DVAFZLHY": {
+      "file": "ion-datetime-button__entry-DVAFZLHY.js"
+    },
+    "chunk-4HI2I7QA": {
+      "file": "chunk-4HI2I7QA.js"
+    },
+    "status-tap-5DQ7Fc4V-7CBNAWDS": {
+      "file": "status-tap-5DQ7Fc4V-7CBNAWDS.js"
+    },
+    "input-shims-D6H3ZaWt-5QPVZU4E": {
+      "file": "input-shims-D6H3ZaWt-5QPVZU4E.js"
+    },
+    "keyboard-ywgs5efA-MD27MBRJ": {
+      "file": "keyboard-ywgs5efA-MD27MBRJ.js"
+    },
+    "chunk-QGLHSLIO": {
+      "file": "chunk-QGLHSLIO.js"
+    },
+    "focus-visible-BmVRXR1y-O4TZHEDI": {
+      "file": "focus-visible-BmVRXR1y-O4TZHEDI.js"
+    },
+    "chunk-QRN5AHKQ": {
+      "file": "chunk-QRN5AHKQ.js"
+    },
+    "swipe-back-BKw2CAHc-W6YR2GRG": {
+      "file": "swipe-back-BKw2CAHc-W6YR2GRG.js"
+    },
+    "ion-app_8.entry-MBL2UQIF": {
+      "file": "ion-app_8__entry-MBL2UQIF.js"
+    },
+    "chunk-T3FA7B2Z": {
+      "file": "chunk-T3FA7B2Z.js"
+    },
+    "chunk-MIG65CYC": {
+      "file": "chunk-MIG65CYC.js"
+    },
+    "chunk-UDOB7BMP": {
+      "file": "chunk-UDOB7BMP.js"
+    },
+    "chunk-5NKZUR6M": {
+      "file": "chunk-5NKZUR6M.js"
+    },
+    "ion-avatar_3.entry-AAPIPOXN": {
+      "file": "ion-avatar_3__entry-AAPIPOXN.js"
+    },
+    "ion-back-button.entry-CRTSSZNC": {
+      "file": "ion-back-button__entry-CRTSSZNC.js"
+    },
+    "ion-accordion_2.entry-PYE7OTEQ": {
+      "file": "ion-accordion_2__entry-PYE7OTEQ.js"
+    },
+    "chunk-IUTD4BIB": {
+      "file": "chunk-IUTD4BIB.js"
+    },
+    "index-CfgBF1SE-77GXZTEO": {
+      "file": "index-CfgBF1SE-77GXZTEO.js"
+    },
+    "hardware-back-button-CPLxO-Ev-FM7ERVOI": {
+      "file": "hardware-back-button-CPLxO-Ev-FM7ERVOI.js"
+    },
+    "ion-action-sheet.entry-FLBIK6JV": {
+      "file": "ion-action-sheet__entry-FLBIK6JV.js"
+    },
+    "ion-alert.entry-C2BGPJWM": {
+      "file": "ion-alert__entry-C2BGPJWM.js"
+    },
+    "chunk-LWROBG4V": {
+      "file": "chunk-LWROBG4V.js"
+    },
+    "chunk-32GL4UXS": {
+      "file": "chunk-32GL4UXS.js"
+    },
+    "chunk-4ITWKZRL": {
+      "file": "chunk-4ITWKZRL.js"
+    },
+    "chunk-KH3VUFSP": {
+      "file": "chunk-KH3VUFSP.js"
+    },
+    "ios.transition-BDzw0_Hm-7JETTDPO": {
+      "file": "ios__transition-BDzw0_Hm-7JETTDPO.js"
+    },
+    "md.transition-BzDYi3qq-FNVV7EZ2": {
+      "file": "md__transition-BzDYi3qq-FNVV7EZ2.js"
+    },
+    "index-ceb5RaMT-ZFRAMNWB": {
+      "file": "index-ceb5RaMT-ZFRAMNWB.js"
+    },
+    "chunk-U2OWF6YA": {
+      "file": "chunk-U2OWF6YA.js"
+    },
+    "chunk-F3PK576Y": {
+      "file": "chunk-F3PK576Y.js"
+    },
+    "chunk-A47S5XEZ": {
+      "file": "chunk-A47S5XEZ.js"
+    },
+    "chunk-SG3FOKLZ": {
+      "file": "chunk-SG3FOKLZ.js"
+    },
+    "chunk-4FTLIP7K": {
+      "file": "chunk-4FTLIP7K.js"
+    },
+    "p-BhRFCLuX-VHSFDFZ4": {
+      "file": "p-BhRFCLuX-VHSFDFZ4.js"
+    },
+    "p-C04oPyjT-DP2PYH6N": {
+      "file": "p-C04oPyjT-DP2PYH6N.js"
+    },
+    "p-Cl0B-RWe-CCOPIU65": {
+      "file": "p-Cl0B-RWe-CCOPIU65.js"
+    },
+    "p-Boi6hecl-I7JIO7HM": {
+      "file": "p-Boi6hecl-I7JIO7HM.js"
+    },
+    "chunk-PBKDCCOQ": {
+      "file": "chunk-PBKDCCOQ.js"
+    },
+    "chunk-34QX6F67": {
+      "file": "chunk-34QX6F67.js"
+    },
+    "chunk-UGTYWRT7": {
+      "file": "chunk-UGTYWRT7.js"
+    },
+    "chunk-KU7HXZEU": {
+      "file": "chunk-KU7HXZEU.js"
+    },
+    "chunk-BQECZLRU": {
+      "file": "chunk-BQECZLRU.js"
+    },
+    "chunk-3IIWSBSM": {
+      "file": "chunk-3IIWSBSM.js"
+    },
+    "chunk-PTNOQ5MK": {
+      "file": "chunk-PTNOQ5MK.js"
+    },
+    "chunk-Z3OEOVFM": {
+      "file": "chunk-Z3OEOVFM.js"
+    },
+    "chunk-QA2SYHF5": {
+      "file": "chunk-QA2SYHF5.js"
+    },
+    "chunk-LL4OKMA7": {
+      "file": "chunk-LL4OKMA7.js"
+    },
+    "chunk-MUWWSVAJ": {
+      "file": "chunk-MUWWSVAJ.js"
+    },
+    "chunk-D4AQVCMS": {
+      "file": "chunk-D4AQVCMS.js"
+    },
+    "chunk-XRV4CZTT": {
+      "file": "chunk-XRV4CZTT.js"
+    },
+    "chunk-TOBJGICE": {
+      "file": "chunk-TOBJGICE.js"
+    },
+    "chunk-FN5JYL3Q": {
+      "file": "chunk-FN5JYL3Q.js"
+    },
+    "chunk-LCMILTBF": {
+      "file": "chunk-LCMILTBF.js"
+    },
+    "chunk-LR3H6OTB": {
+      "file": "chunk-LR3H6OTB.js"
+    },
+    "chunk-ODIE6IE2": {
+      "file": "chunk-ODIE6IE2.js"
+    },
+    "chunk-XPE5BQDZ": {
+      "file": "chunk-XPE5BQDZ.js"
+    },
+    "chunk-SILBUYTJ": {
+      "file": "chunk-SILBUYTJ.js"
+    },
+    "chunk-P6IVSDG4": {
+      "file": "chunk-P6IVSDG4.js"
+    },
+    "chunk-QBAXNUYH": {
+      "file": "chunk-QBAXNUYH.js"
+    },
+    "chunk-NVN3JOQC": {
+      "file": "chunk-NVN3JOQC.js"
+    },
+    "chunk-LXZVQN66": {
+      "file": "chunk-LXZVQN66.js"
+    },
+    "chunk-MBSQMIAP": {
+      "file": "chunk-MBSQMIAP.js"
+    },
+    "chunk-6J4JG3IW": {
+      "file": "chunk-6J4JG3IW.js"
+    },
+    "chunk-AEMMFGPQ": {
+      "file": "chunk-AEMMFGPQ.js"
+    },
+    "chunk-POL6N76U": {
+      "file": "chunk-POL6N76U.js"
+    },
+    "chunk-AAZGBBWS": {
+      "file": "chunk-AAZGBBWS.js"
+    },
+    "chunk-BDKWBTT2": {
+      "file": "chunk-BDKWBTT2.js"
+    },
+    "chunk-2MSZHZHF": {
+      "file": "chunk-2MSZHZHF.js"
+    },
+    "chunk-SC333JHA": {
+      "file": "chunk-SC333JHA.js"
+    },
+    "chunk-BBC5QSU6": {
+      "file": "chunk-BBC5QSU6.js"
+    },
+    "chunk-EGSMBJJY": {
+      "file": "chunk-EGSMBJJY.js"
+    }
+  }
+}

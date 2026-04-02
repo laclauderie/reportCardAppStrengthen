@@ -1,0 +1,188 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Create Class</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="primary" [disabled]="isSubmitting || (mode === 'single' ? !canCreateSingle : !canCreateBulk)" (click)="save()">
+        Save
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="create-class-page">
+  <div class="page-shell">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Robust class setup</ion-card-title>
+        <ion-card-subtitle>
+          Create annual classes from the academic context. Teachers are optional at this stage.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-segment [value]="mode" (ionChange)="onModeChange($event)">
+          <ion-segment-button value="single">
+            <ion-icon name="school-outline"></ion-icon>
+            <ion-label>Single</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="bulk">
+            <ion-icon name="layers-outline"></ion-icon>
+            <ion-label>Bulk</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card><ion-card-content><ion-note color="primary">Shared context: {{ form.academic_year_id || "No year" }} • {{ form.education_subsystem || "No subsystem" }} • {{ form.study_level || "No study level" }}. This selection is reused across academic periods, grade levels, subjects, and classes.</ion-note></ion-card-content></ion-card>
+
+    <ion-card *ngIf="noTeachersYet">
+      <ion-card-content class="info-banner">
+        <ion-icon name="people-outline" color="medium"></ion-icon>
+        <div>
+          <strong>No teachers available yet.</strong>
+          <p>You can still create classes now. Assign class masters and subject teachers later.</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Academic context</ion-card-title>
+      </ion-card-header>
+      <ion-card-content class="form-grid">
+        <ion-item>
+          <ion-label position="stacked">Academic Year</ion-label>
+          <ion-select [(ngModel)]="form.academic_year_id" interface="popover" (ionChange)="regenerateBulkPreview()">
+            <ion-select-option *ngFor="let y of academicYears" [value]="y.id">{{ y.name }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Education System</ion-label>
+          <ion-select [(ngModel)]="form.education_subsystem" interface="popover" (ionChange)="onEducationSubsystemChange()">
+            <ion-select-option *ngFor="let item of educationSubsystemOptions" [value]="item">{{ item }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Study Level</ion-label>
+          <ion-select [(ngModel)]="form.study_level" interface="popover" (ionChange)="onStudyLevelChange()">
+            <ion-select-option *ngFor="let item of filteredStudyLevels" [value]="item">{{ studyLevelLabel(item) }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Grade Level</ion-label>
+          <ion-select [(ngModel)]="form.grade_level_id" interface="popover" (ionChange)="onGradeLevelChange()">
+            <ion-select-option *ngFor="let item of filteredGradeLevels" [value]="item.id">{{ item.name }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Shared class options</ion-card-title>
+      </ion-card-header>
+      <ion-card-content class="form-grid">
+        <ion-item>
+          <ion-label position="stacked">Stream / Series</ion-label>
+          <ion-input [(ngModel)]="form.stream" (ionInput)="regenerateBulkPreview()" placeholder="{{ placeholders.stream }}"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Class Master Teacher</ion-label>
+          <ion-select [(ngModel)]="form.class_master_teacher_record_id" interface="popover">
+            <ion-select-option value="">Assign later</ion-select-option>
+            <ion-select-option *ngFor="let teacher of teachers" [value]="teacher.id">{{ teacher.full_name }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Status</ion-label>
+          <ion-select [(ngModel)]="form.status" interface="popover">
+            <ion-select-option *ngFor="let status of statusOptions" [value]="status.value">{{ status.label }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Capacity</ion-label>
+          <ion-input type="number" [(ngModel)]="form.capacity" placeholder="{{ placeholders.capacity }}"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="full-span checkbox-line">
+          <ion-checkbox [(ngModel)]="form.apply_default_subjects"></ion-checkbox>
+          <ion-label>Apply default subjects from the selected grade level</ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="mode === 'single'">
+      <ion-card-header>
+        <ion-card-title>Single class</ion-card-title>
+        <ion-card-subtitle>Perfect for one class at a time.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content class="form-grid">
+        <ion-item>
+          <ion-label position="stacked">Section</ion-label>
+          <ion-input [(ngModel)]="form.section" (ionInput)="regenerateBulkPreview()" placeholder="{{ placeholders.section }}"></ion-input>
+        </ion-item>
+
+        <ion-item class="full-span">
+          <ion-label position="stacked">Optional custom display name</ion-label>
+          <ion-input [(ngModel)]="form.name_override" placeholder="{{ placeholders.name }}"></ion-input>
+        </ion-item>
+
+        <div class="preview-box full-span">
+          <ion-badge color="primary">Generated</ion-badge>
+          <strong>{{ generatedSingleName || 'Waiting for context' }}</strong>
+          <p *ngIf="existsAlready(generatedSingleName)">A class with the same name already exists in this academic year.</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="mode === 'bulk'">
+      <ion-card-header>
+        <ion-card-title>Bulk class creation</ion-card-title>
+        <ion-card-subtitle>Create parallel sections fast.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content class="form-grid">
+        <ion-item>
+          <ion-label position="stacked">Section style</ion-label>
+          <ion-select [(ngModel)]="sectionStyle" interface="popover" (ionChange)="regenerateBulkPreview()">
+            <ion-select-option *ngFor="let item of sectionStyles" [value]="item.value">{{ item.label }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item *ngIf="sectionStyle !== 'manual'">
+          <ion-label position="stacked">How many classes?</ion-label>
+          <ion-input type="number" [(ngModel)]="classesPerGradeLevel" (ionInput)="regenerateBulkPreview()"></ion-input>
+        </ion-item>
+
+        <ion-item *ngIf="sectionStyle === 'manual'" class="full-span">
+          <ion-label position="stacked">Section labels</ion-label>
+          <ion-textarea [(ngModel)]="bulkText" (ionInput)="regenerateBulkPreview()" [placeholder]="placeholders.bulkManual"></ion-textarea>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Bulk capacity</ion-label>
+          <ion-input type="number" [(ngModel)]="bulkDefaultCapacity" placeholder="Optional"></ion-input>
+        </ion-item>
+
+        <div class="full-span preview-list">
+          <div class="preview-row" *ngFor="let row of bulkPreviewRows">
+            <div>
+              <strong>{{ row.name }}</strong>
+              <p *ngIf="row.reason">{{ row.reason }}</p>
+            </div>
+            <ion-badge [color]="row.isValid ? 'success' : 'warning'">{{ row.isValid ? 'Ready' : 'Issue' }}</ion-badge>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Establishments</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="reload()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button [routerLink]="['/global-admin/establishments/create']">
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        Create
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-text color="danger" *ngIf="errorMsg">{{ errorMsg }}</ion-text>
+
+  <ion-card *ngIf="rows.length === 0 && !loading">
+    <ion-card-content>
+      No establishments assigned yet.
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list *ngIf="rows.length > 0">
+    <ion-item *ngFor="let r of rows" button detail="true" (click)="openDetail(r)">
+      <ion-label>
+        <h2>{{ r.name }}</h2>
+        <p>System: {{ r.education_system }}</p>
+      </ion-label>
+
+      <ion-badge *ngIf="r.is_suspended" color="medium">Suspended</ion-badge>
+
+      <ion-button slot="end" fill="clear" color="medium" (click)="$event.stopPropagation(); toggleSuspended(r)">
+        <ion-icon [name]="r.is_suspended ? 'lock-open-outline' : 'lock-closed-outline'" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <ion-loading [isOpen]="loading" message="Loading..."></ion-loading>
+</ion-content>

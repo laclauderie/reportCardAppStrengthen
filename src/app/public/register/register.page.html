@@ -1,0 +1,72 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Get Started</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page">
+    <div class="header">
+      <div class="badge">
+        <ion-icon name="school-outline"></ion-icon>
+      </div>
+      <h1>Get Started</h1>
+      <p>Use a registration code, or request an establishment account.</p>
+    </div>
+
+    <ion-card class="panel">
+      <ion-card-header>
+        <ion-card-title>Have a Registration Code?</ion-card-title>
+        <ion-card-subtitle>Enter the code you received by email.</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-item lines="full" class="input-item">
+          <ion-label position="stacked">Registration Code</ion-label>
+          <ion-input
+            [(ngModel)]="code"
+            placeholder="e.g. ABC12345"
+            (ionInput)="formatCode()"
+          ></ion-input>
+        </ion-item>
+
+        <div class="hint">
+          <strong>Examples:</strong>
+          <span>ABC12345</span>
+          <span>EST-ABC12345</span>
+          <span>GLO-ABC12345</span>
+        </div>
+
+        <ion-button
+          expand="block"
+          class="primary"
+          [disabled]="!isCodeValid || resolving"
+          (click)="continueWithCode()"
+        >
+          <ion-spinner *ngIf="resolving" name="crescent" slot="start"></ion-spinner>
+          Continue with Code
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="panel">
+      <ion-card-header>
+        <ion-card-title>Register Your School</ion-card-title>
+        <ion-card-subtitle>
+          Submit your establishment request. When approved, we create your establishment and send a Global Admin invite by email.
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-button expand="block" fill="outline" (click)="goRequestEstablishment()">
+          Request Establishment Account
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="footer-space"></div>
+  </div>
+</ion-content>

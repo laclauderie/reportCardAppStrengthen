@@ -1,0 +1,46 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Establishment Requests</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="reload(); $event.target.complete()">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-spinner *ngIf="loading" class="page-spinner"></ion-spinner>
+
+  <ion-list *ngIf="rows.length > 0; else empty">
+    <ion-item *ngFor="let r of rows">
+      <ion-label>
+        <h2>{{ r.establishment_name }}</h2>
+        <p class="muted">System: {{ r.education_system || '-' }}</p>
+        <p class="muted">Submitted: {{ r.created_at | date:'medium' }}</p>
+        <p class="muted">Requester: {{ r.requester_name || '-' }} ({{ r.requester_email }})</p>
+      </ion-label>
+
+      <ion-button
+        slot="end"
+        color="success"
+        [disabled]="processingId === r.id"
+        (click)="approve(r)">
+        Approve
+      </ion-button>
+
+      <ion-button
+        slot="end"
+        color="danger"
+        [disabled]="processingId === r.id"
+        (click)="reject(r)">
+        Reject
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #empty>
+    <ion-text color="medium" class="ion-padding">
+      <p>No pending requests.</p>
+    </ion-text>
+  </ng-template>
+</ion-content>

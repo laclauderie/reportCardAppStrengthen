@@ -1,0 +1,49 @@
+.create-class-page {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+.page-shell {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 12px 0 32px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.info-banner,
+.preview-box,
+.preview-row,
+.checkbox-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.preview-box,
+.preview-row {
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-light-rgb), 0.7);
+  flex-wrap: wrap;
+}
+
+.preview-box p,
+.preview-row p {
+  margin: 4px 0 0;
+  color: var(--ion-color-medium);
+}
+
+.preview-list {
+  display: grid;
+  gap: 10px;
+}
